@@ -1,0 +1,9 @@
+﻿namespace backend.Dtos
+{
+    public class InvoiceDto
+    {
+        public required int ProductId { get; set; }
+        public required int Quantity { get; set; }
+        public required int OrderId { get; set; }
+    }
+}
