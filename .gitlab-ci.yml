@@ -1,0 +1,93 @@
+include:
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+
+stages:
+  - build
+  - test
+  - security
+  - deploy
+
+image: docker:24.0.5
+
+services:
+  - docker:24.0.5-dind
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: overlay2
+
+.docker_login: &docker_login
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+
+build:
+  stage: build
+  <<: *docker_login
+  script:
+    - docker compose -f docker-compose.prod.yml build
+  artifacts:
+    paths:
+      - docker-compose.dev.yml
+
+
+sast:
+  stage: security
+
+dependency_scanning:
+  stage: security
+
+secret_detection:
+  stage: security
+
+test-frontend: 
+  image: node:18
+  stage: test
+  script:
+    - cd frontend
+    - npm install
+    - npm test
+
+test-backend:
+  image: gradle:8.10.2-jdk21
+  stage: test
+  script:
+    - cd backend
+    - ./gradlew clean test
+
+
+deploy_dev:
+  stage: deploy
+  <<: *docker_login
+  script:
+    - docker compose -f docker-compose.dev.yml up --build -d
+  cache:
+    paths:
+      - node_modules/
+  artifacts:
+    expire_in: "15 days"
+    when: on_success
+    paths:
+      - node_modules/
+  except:
+    - main
+
+
+deploy_prod:
+  stage: deploy
+  <<: *docker_login
+  script:
+    - docker build -t onixsun/frontend:latest ./frontend
+    - docker push onixsun/frontend:latest
+    - docker build -t onixsun/backend:latest ./backend
+    - docker push onixsun/backend:latest
+  only:
+    - master
+    - main
+
+cache:
+  paths:
+    - node_modules/
+  
