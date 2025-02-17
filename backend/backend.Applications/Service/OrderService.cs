@@ -1,0 +1,13 @@
+using backend.Applications.Base;
+using backend.Domain.Models;
+using backend.Infrastructure.Repository;
+
+namespace backend.Applications.Service
+{
+    public class OrderService : BaseService<OrderRepository, Order>
+    {
+        public OrderService(OrderRepository repository) : base(repository)
+        {
+        }
+    }
+}
