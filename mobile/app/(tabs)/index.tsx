@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Platform,Button } from 'react-native';
-
+import { Image, StyleSheet, Platform, Button, View } from 'react-native';
+import { Link } from 'expo-router';
 import { HelloWave } from '@/components/HelloWave';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
@@ -50,6 +50,18 @@ export default function HomeScreen() {
           <ThemedText type="defaultSemiBold">app-example</ThemedText>.
         </ThemedText>
       </ThemedView>
+      <ThemedView style={styles.stepContainer}>
+        <Link href="../login">
+          <View style={styles.button}>
+            <ThemedText type="defaultSemiBold" >Go login</ThemedText>
+          </View>
+        </Link>
+        <Link href="../register">
+          <View style={styles.button}>
+            <ThemedText type="defaultSemiBold" >Go register</ThemedText>
+          </View>
+        </Link>
+      </ThemedView>
     </ParallaxScrollView>
   );
 }
@@ -71,4 +83,15 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
   },
+  button: {
+    backgroundColor: '#59b7e3',
+    justifyContent: "center",
+    height: 40,
+    width: 90,
+    marginTop: 10,
+    marginBottom: 10,
+    borderRadius: 10,
+    alignItems: "center",
+    verticalAlign: "middle"
+  }
 });

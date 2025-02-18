@@ -15,6 +15,7 @@ const MAPPING = {
   'person': 'account-circle',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'arrow.2.squarepath':'personal-video'
 } as Partial<
   Record<
     import('expo-symbols').SymbolViewProps['name'],
