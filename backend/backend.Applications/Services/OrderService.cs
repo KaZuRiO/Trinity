@@ -4,6 +4,9 @@ using backend.Infrastructure.Repository;
 
 namespace backend.Applications.Service
 {
+    public interface IOrderService : IBaseService<Order>
+    {
+    }
     public class OrderService : BaseService<OrderRepository, Order>
     {
         public OrderService(OrderRepository repository) : base(repository)
