@@ -3,3 +3,4 @@ shell.nix
 .vs
 bin
 obj
+settings.json

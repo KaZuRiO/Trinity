@@ -7,5 +7,9 @@ namespace backend.Applications.Base
     Task<T?> GetById(int id);
     Task<List<T>> GetAllAsync();
     Task<List<T>> GetAllAsync(Expression<Func<T, bool>> where);
+    Task AddAsync(T entity);
+    Task UpdateAsync(T entity);
+    Task DeleteAsync(int id);
+    
   }
 }

@@ -2,6 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using backend.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using backend.Infrastructure.Repository;
+using backend.Domain.Models;
 
 namespace backend.Infrastructure
 {
@@ -12,6 +14,8 @@ namespace backend.Infrastructure
       services.AddDbContext<CoreDbContext>(options =>
           options.UseNpgsql(config.GetConnectionString("DefaultConnection"))
       );
+
+      services.AddScoped<BrandRepository, BrandRepository>();
       return services;
     }
   }

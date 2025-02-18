@@ -2,6 +2,7 @@ using backend.Applications.Base;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using backend.Domain.Base;
+using backend.Applications.Service;
 
 namespace backend.Applications
 {
@@ -9,7 +10,7 @@ namespace backend.Applications
     {
         public static IServiceCollection AddApplications(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddScoped<IBaseService<BaseEntity>, IBaseService<BaseEntity>>();
+            services.AddScoped<IBrandService, BrandService>();
             return services;
         }
     }

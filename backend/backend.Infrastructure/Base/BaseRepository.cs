@@ -52,6 +52,50 @@ namespace backend.Infrastructure.Base
         throw new Exception($"Error when fetching entities: {ex.Message}");
       }
     }
+
+    public async Task AddAsync(TEntity entityToAdd)
+    {
+      try
+      {
+        await _dbContext.Set<TEntity>().AddAsync(entityToAdd);
+        await _dbContext.SaveChangesAsync();
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when adding entity: {ex.Message}");
+      }
+    }
+
+    public async Task UpdateAsync(TEntity modifiedEntity)
+    {
+      try
+      {
+        _dbContext.Entry(this).CurrentValues.SetValues(modifiedEntity);
+        await _dbContext.SaveChangesAsync();
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when updating entity: {ex.Message}");
+      }
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+      try
+      {
+        var entityToDelete = await _dbContext.Set<TEntity>().FindAsync(id);
+        if (entityToDelete == null)
+        {
+          throw new Exception("Entity not found");
+        }
+        _dbContext.Set<TEntity>().Remove(entityToDelete);
+        await _dbContext.SaveChangesAsync();
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when deleting entity: {ex.Message}");
+      }
+    }
   }
 }
 
