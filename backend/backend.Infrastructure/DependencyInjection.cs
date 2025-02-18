@@ -12,8 +12,9 @@ namespace backend.Infrastructure
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
     {
       services.AddDbContext<CoreDbContext>(options =>
-          options.UseNpgsql(config.GetConnectionString("DefaultConnection"))
-      );
+          options.UseNpgsql(
+            config.GetConnectionString("DefaultConnection"))
+          );
 
       services.AddScoped<BrandRepository, BrandRepository>();
       return services;

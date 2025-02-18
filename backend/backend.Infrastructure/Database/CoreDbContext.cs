@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using backend.Domain.Models;
 
 namespace backend.Infrastructure.Database
 {
@@ -8,8 +9,14 @@ namespace backend.Infrastructure.Database
     public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options)
     { }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-    }
+
+    public DbSet<Brand> Brands => Set<Brand>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<User> Users => Set<User>();
+
   }
 }

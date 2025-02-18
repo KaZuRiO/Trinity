@@ -7,9 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.App" Version="2.2.8" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.1" />
+<<<<<<< HEAD
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+=======
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+>>>>>>> 5d79347832eda8887b3b4653e4a5e2b3e9841b4c
   </ItemGroup>
 
   <ItemGroup>
