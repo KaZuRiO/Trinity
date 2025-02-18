@@ -55,7 +55,6 @@ export type CategoryType = {
   id : number,
 	libelle : string,
   products : ProductType[]
-  products : ProductType[]
   
 }
 
