@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, Platform } from 'react-native';
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, image: require('@/assets/images/image1.png') },
@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#f8f8f8',
+    paddingBottom: Platform.OS === 'ios' ? 100 : 16, 
   },
   title: {
     fontSize: 24,
