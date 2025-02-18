@@ -13,8 +13,8 @@ export default function CartScreen() {
       <Image source={item.image} style={styles.itemImage} />
       <View style={styles.itemDetails}>
         <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.itemPrice}>${item.price}</Text>
       </View>
+      <Text style={styles.itemPrice}>${item.price}</Text>
     </View>
   );
 
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   itemPrice: {
     fontSize: 16,
     color: '#888',
+    textAlign: 'right',
   },
   totalContainer: {
     marginTop: 16,
