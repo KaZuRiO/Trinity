@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, Button, Image } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, image: require('@/assets/images/image1.png') },
@@ -8,6 +8,31 @@ const cartItems = [
 ];
 
 export default function CartScreen() {
+  const [items, setItems] = useState(cartItems);
+
+  const handleRemoveItem = (id: string) => {
+    // Fonction pour supprimer un produit du panier de la base de données
+    console.log(`Remove item with id: ${id}`);
+    setItems(items.filter(item => item.id !== id));
+  };
+
+  const confirmRemoveItem = (id: string) => {
+    Alert.alert(
+      "Remove Item",
+      "Are you sure you want to remove this item from your cart?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        {
+          text: "Yes",
+          onPress: () => handleRemoveItem(id)
+        }
+      ]
+    );
+  };
+
   const renderItem = ({ item }: { item: { id: string; name: string; price: number; image: any } }) => (
     <View style={styles.card}>
       <Image source={item.image} style={styles.itemImage} />
@@ -15,23 +40,28 @@ export default function CartScreen() {
         <Text style={styles.itemName}>{item.name}</Text>
       </View>
       <Text style={styles.itemPrice}>${item.price}</Text>
+      <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
+        <Text style={styles.removeButtonText}>✕</Text>
+      </TouchableOpacity>
     </View>
   );
 
-  const total = cartItems.reduce((sum, item) => sum + item.price, 0);
+  const total = items.reduce((sum, item) => sum + item.price, 0);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Your Cart</Text>
+      <Text style={styles.title}>Cart</Text>
       <FlatList
-        data={cartItems}
+        data={items}
         renderItem={renderItem}
         keyExtractor={item => item.id}
       />
       <View style={styles.totalContainer}>
         <Text style={styles.totalText}>Total: ${total}</Text>
       </View>
-      <Button title="Checkout" onPress={() => alert('Proceed to Checkout')} />
+      <TouchableOpacity style={styles.checkoutButton} onPress={() => alert('Proceed to Checkout')}>
+        <Text style={styles.checkoutButtonText}>Checkout</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -45,7 +75,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 16,
+    marginBottom: 60,
+    paddingTop: 50,
   },
   card: {
     backgroundColor: '#fff',
@@ -77,6 +108,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#888',
     textAlign: 'right',
+    flex: 1,
+  },
+  removeButton: {
+    marginLeft: 16,
+  },
+  removeButtonText: {
+    fontSize: 18,
+    color: 'red',
   },
   totalContainer: {
     marginTop: 16,
@@ -92,5 +131,22 @@ const styles = StyleSheet.create({
   totalText: {
     fontSize: 20,
     fontWeight: 'bold',
+  },
+  checkoutButton: {
+    backgroundColor: '#fcba03',
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
+  },
+  checkoutButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
   },
 });
