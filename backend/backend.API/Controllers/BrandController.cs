@@ -1,19 +1,17 @@
 using backend.Applications.Service;
-using backend.Applications.Base;
 using backend.Domain.Models;
 using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using System.Collections.Generic;
+
 
 namespace backend.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class BrandController(BrandService service) : ControllerBase
+    public class BrandsController(IBrandService BrandService) : ControllerBase
     {
-        private readonly BrandService _brandService = service;
+        private readonly IBrandService _brandService = BrandService;
 
         [HttpGet]
         public async Task<IActionResult> Get()
