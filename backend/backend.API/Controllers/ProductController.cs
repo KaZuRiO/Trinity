@@ -4,6 +4,7 @@ using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http.HttpResults;
+using backend.API.Attributes;
 
 namespace backend.API.Controllers
 {
@@ -16,6 +17,8 @@ namespace backend.API.Controllers
         private readonly ICategoryService _categoryService = categoryService;
 
         [HttpGet]
+        [Authorize]
+        [RequiredAccess(1)]
         public async Task<IActionResult> Get()
         {
             var products = await _productService.GetAllAsync();
@@ -24,9 +27,10 @@ namespace backend.API.Controllers
 
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Get(int id, [FromServices] ProductService productService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Get(int id)
         {
-            var product = await productService.GetById(id);
+            var product = await _productService.GetById(id);
             if (product == null)
             {
                 return NotFound();
@@ -36,7 +40,8 @@ namespace backend.API.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Post([FromBody] ProductDto productDto, [FromServices] ProductService productService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Post([FromBody] ProductDto productDto)
         {
             var brand = await _brandService.GetById(productDto.BrandId);
             if (brand == null)
@@ -62,15 +67,16 @@ namespace backend.API.Controllers
                 Barcode = productDto.Barcode
             };
 
-            await productService.AddAsync(product);
+            await _productService.AddAsync(product);
             return CreatedAtAction(nameof(Get), new { id = product.Id }, product);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Put(int id, [FromBody] ProductDto productDto, [FromServices] ProductService productService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Put(int id, [FromBody] ProductDto productDto)
         {
-            var existingProduct = await productService.GetById(id);
+            var existingProduct = await _productService.GetById(id);
             if (existingProduct == null)
             {
                 return NotFound();
@@ -97,15 +103,16 @@ namespace backend.API.Controllers
             existingProduct.QuantityInStock = productDto.QuantityInStock;
             existingProduct.Barcode = productDto.Barcode;
 
-            await productService.UpdateAsync(existingProduct);
+            await _productService.UpdateAsync(existingProduct);
             return Ok(existingProduct);
         }
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> Delete(int id, [FromServices] ProductService productService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Delete(int id)
         {
-            await productService.DeleteAsync(id);
+            await _productService.DeleteAsync(id);
             return Ok();
         }
     }

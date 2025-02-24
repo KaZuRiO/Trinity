@@ -14,7 +14,8 @@ namespace backend.API.Controllers
     private readonly IBrandService _brandService = BrandService;
 
     [HttpGet]
-    [RequiredAccess(2)]
+    [Authorize]
+    [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
       var brands = await _brandService.GetAllAsync();
@@ -23,9 +24,10 @@ namespace backend.API.Controllers
 
     [HttpGet("{id}")]
     [Authorize]
-    public async Task<IActionResult> Get(int id, [FromServices] BrandService brandService)
+    [RequiredAccess(1)]
+    public async Task<IActionResult> Get(int id)
     {
-      var brand = await brandService.GetById(id);
+      var brand = await _brandService.GetById(id);
       if (brand == null)
       {
         return NotFound();
@@ -35,35 +37,38 @@ namespace backend.API.Controllers
 
     [HttpPost]
     [Authorize]
-    public async Task<IActionResult> Post([FromBody] BrandDto brandDto, [FromServices] BrandService brandService)
+    [RequiredAccess(2)]
+    public async Task<IActionResult> Post([FromBody] BrandDto brandDto)
     {
       var brand = new Brand
       {
         Libelle = brandDto.Libelle
       };
-      await brandService.AddAsync(brand);
+      await _brandService.AddAsync(brand);
       return CreatedAtAction(nameof(Get), new { id = brand.Id }, brand);
     }
 
     [HttpPut("{id}")]
     [Authorize]
-    public async Task<IActionResult> Put(int id, [FromBody] BrandDto brandDto, [FromServices] BrandService brandService)
+    [RequiredAccess(2)]
+    public async Task<IActionResult> Put(int id, [FromBody] BrandDto brandDto)
     {
-      var brandToModify = await brandService.GetById(id);
+      var brandToModify = await _brandService.GetById(id);
       if (brandToModify == null)
       {
         return NotFound();
       }
       brandToModify.Libelle = brandDto.Libelle;
-      await brandService.UpdateAsync(brandToModify);
+      await _brandService.UpdateAsync(brandToModify);
       return Ok(brandToModify);
     }
 
     [HttpDelete("{id}")]
     [Authorize]
-    public async Task<IActionResult> Delete(int id, [FromServices] BrandService brandService)
+    [RequiredAccess(2)]
+    public async Task<IActionResult> Delete(int id)
     {
-      await brandService.DeleteAsync(id);
+      await _brandService.DeleteAsync(id);
       return Ok();
     }
   }
