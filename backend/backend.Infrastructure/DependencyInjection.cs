@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using backend.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using backend.Infrastructure.Repository;
-using backend.Domain.Models;
 
 namespace backend.Infrastructure
 {
@@ -18,6 +17,15 @@ namespace backend.Infrastructure
 
       services.AddScoped<BrandRepository, BrandRepository>();
       return services;
+    }
+
+    public static async Task MigrateAsync(this IServiceProvider services)
+    {
+      using (var scope = services.CreateScope())
+      {
+        var service = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
+        await service.Database.MigrateAsync();
+      }
     }
   }
 }
