@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useColorScheme } from 'react-native';
 import { View, Text, StyleSheet, Modal, TextInput, TouchableOpacity } from 'react-native';
+import { ThemedText } from '@/components/ThemedText';
 
 export default function EditProfileModal({ visible, item, onSave, onCancel }: { visible: boolean, item: any, onSave: (item: any) => void, onCancel: () => void }) {
   const [editedItem, setEditedItem] = useState(item);
+  const colorScheme = useColorScheme();
 
   const handleSave = () => {
     onSave(editedItem);
@@ -16,44 +19,49 @@ export default function EditProfileModal({ visible, item, onSave, onCancel }: { 
       onRequestClose={onCancel}
     >
       <View style={styles.modalContainer}>
-        <View style={styles.modalView}>
-          <Text style={styles.modalTitle}>Modifier les informations</Text>
+        <View style={[styles.modalView, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+          <ThemedText style={styles.TextTitle}>Modifier les informations</ThemedText>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff', color: colorScheme === 'dark' ? '#fff' : '#000' }]}
             placeholder="Firstname"
+            placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
             value={editedItem.firstname}
             onChangeText={text => setEditedItem({ ...editedItem, firstname: text })}
           />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff', color: colorScheme === 'dark' ? '#fff' : '#000' }]}
             placeholder="Lastname"
+            placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
             value={editedItem.name}
             onChangeText={text => setEditedItem({ ...editedItem, name: text })}
           />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff', color: colorScheme === 'dark' ? '#fff' : '#000' }]}
             placeholder="Age"
+            placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
             value={String(editedItem.age)}
             onChangeText={text => setEditedItem({ ...editedItem, age: Number(text) })}
             keyboardType="numeric"
           />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff', color: colorScheme === 'dark' ? '#fff' : '#000' }]}
             placeholder="Sex"
+            placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
             value={editedItem.sex}
             onChangeText={text => setEditedItem({ ...editedItem, sex: text })}
           />
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff', color: colorScheme === 'dark' ? '#fff' : '#000' }]}
             placeholder="City"
+            placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
             value={editedItem.city}
             onChangeText={text => setEditedItem({ ...editedItem, city: text })}
           />
           <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
             <Text style={styles.saveButtonText}>Save</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+          <TouchableOpacity style={styles.cancelButtonText} onPress={onCancel}>
+            <Text style={styles.saveButtonText}>Cancel</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -85,12 +93,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   input: {
-    height: 40,
-    borderColor: '#ccc',
+    borderColor: '#757d77',
+    paddingLeft: 10,
+    marginBottom: 10,
+    height: 50,
+    width: "100%",
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    marginBottom: 16,
+    borderRadius: 5,
   },
   saveButton: {
     backgroundColor: '#fcba03',
@@ -105,15 +114,20 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   cancelButton: {
-    backgroundColor: '#000000',
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 16,
   },
+  TextTitle: {
+    fontSize: 20,
+    fontWeight: 'bold', 
+  },
   cancelButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#ffffff',
+    backgroundColor: '#cc1d1d',
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
   },
 });
