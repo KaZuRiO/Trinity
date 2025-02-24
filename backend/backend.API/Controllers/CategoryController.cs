@@ -3,6 +3,7 @@ using backend.Domain.Models;
 using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using backend.API.Attributes;
 
 namespace backend.API.Controllers
 {
@@ -13,6 +14,8 @@ namespace backend.API.Controllers
         private readonly ICategoryService _categoryService = categoryService;
 
         [HttpGet]
+        [Authorize]
+        [RequiredAccess(1)]
         public async Task<IActionResult> Get()
         {
             var categories = await _categoryService.GetAllAsync();
@@ -21,9 +24,10 @@ namespace backend.API.Controllers
 
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Get(int id, [FromServices] CategoryService categoryService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Get(int id)
         {
-            var category = await categoryService.GetById(id);
+            var category = await _categoryService.GetById(id);
             if (category == null)
             {
                 return NotFound();
@@ -33,35 +37,38 @@ namespace backend.API.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Post([FromBody] CategoryDto categoryDto, [FromServices] CategoryService categoryService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Post([FromBody] CategoryDto categoryDto)
         {
             var category = new Category
             {
                 Libelle = categoryDto.Libelle
             };
-            await categoryService.AddAsync(category);
+            await _categoryService.AddAsync(category);
             return CreatedAtAction(nameof(Get), new { id = category.Id }, category);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Put(int id, [FromBody] CategoryDto categoryDto, [FromServices] CategoryService categoryService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Put(int id, [FromBody] CategoryDto categoryDto)
         {
-            var categoryToModify = await categoryService.GetById(id);
+            var categoryToModify = await _categoryService.GetById(id);
             if (categoryToModify == null)
             {
                 return NotFound();
             }
             categoryToModify.Libelle = categoryDto.Libelle;
-            await categoryService.UpdateAsync(categoryToModify);
+            await _categoryService.UpdateAsync(categoryToModify);
             return Ok(categoryToModify);
         }
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> Delete(int id, [FromServices] CategoryService categoryService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Delete(int id)
         {
-            await categoryService.DeleteAsync(id);
+            await _categoryService.DeleteAsync(id);
             return Ok();
         }
     }

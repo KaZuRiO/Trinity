@@ -3,6 +3,7 @@ using backend.Domain.Models;
 using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using backend.API.Attributes;
 
 namespace backend.API.Controllers
 {
@@ -13,6 +14,8 @@ namespace backend.API.Controllers
         private readonly IRoleService _roleService = roleService;
 
         [HttpGet]
+        [Authorize]
+        [RequiredAccess(2)]
         public async Task<IActionResult> Get()
         {
             var roles = await _roleService.GetAllAsync();
@@ -21,9 +24,10 @@ namespace backend.API.Controllers
 
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Get(int id, [FromServices] RoleService roleService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Get(int id)
         {
-            var role = await roleService.GetById(id);
+            var role = await _roleService.GetById(id);
             if (role == null)
             {
                 return NotFound();
@@ -33,45 +37,64 @@ namespace backend.API.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Post([FromBody] RoleDto roleDto, [FromServices] RoleService roleService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Post([FromBody] RoleDto roleDto)
         {
+            if (roleDto.AccessLevel > RequiredAccessAttribute.GetAccessLevel(User))
+            {
+                return Unauthorized("Can't create role with access level greater than user");
+            }
+
             var role = new Role
             {
                 Libelle = roleDto.Libelle,
                 AccessLevel = roleDto.AccessLevel
             };
-            await roleService.AddAsync(role);
+            await _roleService.AddAsync(role);
             return CreatedAtAction(nameof(Get), new { id = role.Id }, role);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Put(int id, [FromBody] RoleDto roleDto, [FromServices] RoleService roleService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Put(int id, [FromBody] RoleDto roleDto)
         {
-            var role = await roleService.GetById(id);
+            var role = await _roleService.GetById(id);
             if (role == null)
             {
                 return NotFound();
+            }
+
+            var access = RequiredAccessAttribute.GetAccessLevel(User);
+            if (role.AccessLevel > access || role.AccessLevel > access)
+            {
+                return Unauthorized("Can't modify role with access level greater than user");
             }
 
             role.Libelle = roleDto.Libelle;
             role.AccessLevel = roleDto.AccessLevel;
 
-            await roleService.UpdateAsync(role);
+            await _roleService.UpdateAsync(role);
             return NoContent();
         }
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> Delete(int id, [FromServices] RoleService roleService)
+        [RequiredAccess(2)]
+        public async Task<IActionResult> Delete(int id)
         {
-            var role = await roleService.GetById(id);
+            var role = await _roleService.GetById(id);
             if (role == null)
             {
                 return NotFound();
             }
 
-            await roleService.DeleteAsync(id);
+            if (role.AccessLevel > RequiredAccessAttribute.GetAccessLevel(User))
+            {
+                return Unauthorized("Can't delete role with access level greater than user");
+            }
+
+            await _roleService.DeleteAsync(id);
             return NoContent();
         }
     }

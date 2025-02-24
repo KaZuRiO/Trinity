@@ -3,6 +3,7 @@ using backend.Domain.Models;
 using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using backend.API.Attributes;
 
 
 namespace backend.API.Controllers
@@ -24,9 +25,10 @@ namespace backend.API.Controllers
 
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Get(int id, [FromServices] InvoiceService invoiceService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Get(int id)
         {
-            var invoice = await invoiceService.GetById(id);
+            var invoice = await _invoiceService.GetById(id);
             if (invoice == null)
             {
                 return NotFound();
@@ -36,7 +38,8 @@ namespace backend.API.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Post([FromBody] InvoiceDto invoiceDto, [FromServices] InvoiceService invoiceService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Post([FromBody] InvoiceDto invoiceDto)
         {
             var product = await _productService.GetById(invoiceDto.ProductId);
             if (product == null)
@@ -57,29 +60,31 @@ namespace backend.API.Controllers
                 Order = order
             };
 
-            await invoiceService.AddAsync(invoice);
+            await _invoiceService.AddAsync(invoice);
             return CreatedAtAction(nameof(Get), new { id = invoice.Id }, invoice);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto, [FromServices] InvoiceService invoiceService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto)
         {
-            var invoiceToModify = await invoiceService.GetById(id);
+            var invoiceToModify = await _invoiceService.GetById(id);
             if (invoiceToModify == null)
             {
                 return NotFound();
             }
             invoiceToModify.Quantity = invoiceDto.Quantity;
-            await invoiceService.UpdateAsync(invoiceToModify);
+            await _invoiceService.UpdateAsync(invoiceToModify);
             return Ok(invoiceToModify);
         }
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> Delete(int id, [FromServices] InvoiceService invoiceService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Delete(int id)
         {
-            await invoiceService.DeleteAsync(id);
+            await _invoiceService.DeleteAsync(id);
             return Ok();
         }
     }

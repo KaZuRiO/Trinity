@@ -3,7 +3,7 @@ using backend.Domain.Models;
 using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using backend.API.Attributes;
 
 namespace backend.API.Controllers
 {
@@ -15,6 +15,8 @@ namespace backend.API.Controllers
         private readonly IUserService _userService = userService;
 
         [HttpGet]
+        [Authorize]
+        [RequiredAccess(1)]
         public async Task<IActionResult> Get()
         {
             var orders = await _orderService.GetAllAsync();
@@ -23,9 +25,10 @@ namespace backend.API.Controllers
 
         [HttpGet("{id}")]
         [Authorize]
-        public async Task<IActionResult> Get(int id, [FromServices] OrderService orderService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Get(int id)
         {
-            var order = await orderService.GetById(id);
+            var order = await _orderService.GetById(id);
             if (order == null)
             {
                 return NotFound();
@@ -35,7 +38,8 @@ namespace backend.API.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Post([FromBody] OrderDto orderDto, [FromServices] OrderService orderService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Post([FromBody] OrderDto orderDto)
         {
             var user = await _userService.GetById(orderDto.UserId);
             if (user == null)
@@ -49,29 +53,31 @@ namespace backend.API.Controllers
                 IsValid = orderDto.IsValid
             };
 
-            await orderService.AddAsync(order);
+            await _orderService.AddAsync(order);
             return CreatedAtAction(nameof(Get), new { id = order.Id }, order);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Put(int id, [FromBody] OrderDto orderDto, [FromServices] OrderService orderService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Put(int id, [FromBody] OrderDto orderDto)
         {
-            var orderToModify = await orderService.GetById(id);
+            var orderToModify = await _orderService.GetById(id);
             if (orderToModify == null)
             {
                 return NotFound();
             }
             orderToModify.IsValid = orderDto.IsValid;
-            await orderService.UpdateAsync(orderToModify);
+            await _orderService.UpdateAsync(orderToModify);
             return Ok(orderToModify);
         }
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> Delete(int id, [FromServices] OrderService orderService)
+        [RequiredAccess(1)]
+        public async Task<IActionResult> Delete(int id)
         {
-            await orderService.DeleteAsync(id);
+            await _orderService.DeleteAsync(id);
             return Ok();
         }
     }
