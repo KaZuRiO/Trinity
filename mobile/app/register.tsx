@@ -4,7 +4,7 @@ import { Link, useNavigation } from 'expo-router';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function Register() {
 
@@ -20,7 +20,7 @@ export default function Register() {
   // const [role, onChangeRole] = React.useState('');
   // const [orders, onChangeOrder] = React.useState('');
   // const [isActive, onChangeIsActive] = React.useState(false);
-  const themeColor = useThemeColor({ light: "#000000", dark: "#ffffff" }, 'text')
+  const themeColor = useColorScheme();
 
   return (
     <ParallaxScrollView
@@ -44,8 +44,7 @@ export default function Register() {
             placeholder="Tap here your firstName"
             keyboardType="default"
             textContentType="name"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
 
           />
@@ -61,8 +60,7 @@ export default function Register() {
             placeholder="Tap here your lastName"
             keyboardType="default"
             textContentType="name"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
 
 
@@ -81,8 +79,7 @@ export default function Register() {
             placeholder="Tap here your email"
             keyboardType="default"
             textContentType="emailAddress"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
 
           />
@@ -98,8 +95,7 @@ export default function Register() {
             placeholder="Tap here your password"
             keyboardType="default"
             textContentType="password"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
 
           />
@@ -115,8 +111,7 @@ export default function Register() {
             placeholder="Tap here your phoneNumber"
             keyboardType="numeric"
             textContentType="telephoneNumber"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -131,8 +126,7 @@ export default function Register() {
             placeholder="Tap here your adress"
             keyboardType="default"
             textContentType="addressCity"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -147,8 +141,7 @@ export default function Register() {
             placeholder="Tap here your city"
             keyboardType="default"
             textContentType="addressCity"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -163,8 +156,7 @@ export default function Register() {
             placeholder="Tap here your country"
             keyboardType="default"
             textContentType="countryName"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -179,8 +171,7 @@ export default function Register() {
             placeholder="Tap here your zipcode"
             keyboardType="numeric"
             textContentType="postalCode"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
