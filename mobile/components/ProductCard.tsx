@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     width: "100%",
     marginVertical: 10,
+    overflow: "hidden",
   },
   shadowProp: {
     shadowColor: "#171717",
