@@ -1,4 +1,5 @@
-import { Image, StyleSheet } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { Link, useNavigation } from 'expo-router';
 
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
@@ -87,6 +88,16 @@ export default function HomeScreen() {
         <ThemedText type="subtitle">Your products :</ThemedText>
         <ProductList products={products} />
       </ThemedView>
+      <Link href="/login">
+                <View>
+                  <ThemedText type="defaultSemiBold">login</ThemedText>
+                </View>
+              </Link>
+      <Link href="/register">
+        <View>
+          <ThemedText type="defaultSemiBold">Register</ThemedText>
+        </View>
+      </Link>
     </ParallaxScrollView>
   );
 }
