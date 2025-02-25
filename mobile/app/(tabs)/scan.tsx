@@ -1,6 +1,6 @@
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import { useState } from 'react';
-import { Modal, Button, Pressable, Alert, StyleSheet, Text, Image, TouchableOpacity, View } from 'react-native';
+import { Modal, Button, Pressable, Alert, StyleSheet, Text, Image, TouchableOpacity, View, Platform } from 'react-native';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import Slider from '@react-native-community/slider';
@@ -33,9 +33,9 @@ export default function Scan() {
   const [modalVisible, setModalVisible] = useState(false);
   const [barCodeType, setBarCodeType] = useState(false);
   const [barCodeData, setBarCodeData] = useState(false);
-  const themeColor = useColorScheme();
   const [zoom, setZoom] = useState(0);
-
+  const [count, setCount] = useState(1);
+  const themeColor = useColorScheme();
 
 
   if (!permission) {
@@ -48,7 +48,11 @@ export default function Scan() {
     return (
       <View style={styles.container}>
         <Text style={styles.message}>We need your permission to show the camera</Text>
-        <Button onPress={requestPermission} title="grant permission" />
+        <TouchableOpacity
+          style={styles.buttonPermission}
+          onPress={requestPermission}>
+          <Text style={styles.textStyle}>GRANT PERMISSION</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -68,7 +72,6 @@ export default function Scan() {
     setFacing(current => (current === 'back' ? 'front' : 'back'));
   }
 
-
   return (
     <View style={styles.container}>
       <Modal
@@ -85,16 +88,27 @@ export default function Scan() {
             <Text style={[styles.productPrice, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{products.price} €</Text>
             <Text style={[styles.productDesc, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{products.nutritionalInfo}</Text>
             <Text style={[styles.modalText, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>Bar code with type {barCodeType} and data {barCodeData} has been scanned!</Text>
+            <View style={styles.countContainer}>
+              <TouchableOpacity onPress={() => setCount(prevCount => Math.max(1, prevCount - 1))}
+                style={[styles.decreaseButton, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>
+                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>-</Text>
+              </TouchableOpacity>
+              <Text style={[styles.countText, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{count}</Text>
+              <TouchableOpacity onPress={() => setCount(count + 1)}
+                style={[styles.increaseButton, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>
+                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>+</Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.containerButton}>
               <TouchableOpacity
-                style={styles.buttonClose}
+                style={[styles.buttonAddCart, { backgroundColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}
                 onPress={() => closeModal()}>
-                <Text style={styles.textStyle}>Add Cart</Text>
+                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#000000' : '#ffffff' }]}>Add Cart</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.buttonAddCart}
+                style={[styles.buttonClose, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}
                 onPress={() => closeModal()}>
-                <Text style={styles.textStyle}>Close</Text>
+                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>Close</Text>
               </TouchableOpacity>
             </View>
 
@@ -105,24 +119,19 @@ export default function Scan() {
         style={styles.camera}
         facing={facing}
         zoom={zoom}
-        autofocus='on'
+        autofocus='off'
         onBarcodeScanned={scanned ? undefined : openModal}>
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.buttonFlip} onPress={toggleCameraFacing}>
-            <IconSymbol size={28} name="flipphone" color="#ffffff" />,
-          </TouchableOpacity>
-        </View>
-        <View>
-          <Slider
-            style={{ width: 'auto', height: 40 }}
-            minimumValue={0}
-            maximumValue={1}
-            minimumTrackTintColor="#FFFFFF"
-            maximumTrackTintColor="#000000"
-            onValueChange={(value)=>{setZoom(value)}}
-          />
-        </View>
-
+        <TouchableOpacity style={styles.buttonFlip} onPress={toggleCameraFacing}>
+          <IconSymbol size={28} name='flipphone' color='#ffffff' />
+        </TouchableOpacity>
+        <Slider
+          style={styles.slyder}
+          minimumValue={0}
+          maximumValue={1}
+          minimumTrackTintColor="#FFFFFF"
+          maximumTrackTintColor="#000000"
+          onValueChange={(value) => { setZoom(value) }}
+        />
       </CameraView>
     </View>
 
@@ -141,22 +150,20 @@ const styles = StyleSheet.create({
   camera: {
     flex: 1,
   },
-  buttonContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: 'transparent',
-    margin: 64,
-  },
   buttonFlip: {
     flex: 1,
+    margin: 27,
     alignSelf: 'flex-end',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-  },
+    alignContent: 'flex-end',
 
+  },
   containerView: {
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'center',
+    marginTop: Platform.OS === 'ios' ? 50 : 0,
   },
   modalView: {
     margin: 20,
@@ -173,22 +180,27 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
-    height: 500,
+    height: 550,
     width: 350,
   },
-  buttonOpen: {
-    backgroundColor: '#F194FF',
+  buttonPermission: {
+    backgroundColor: '#a7aba8',
+    borderRadius: 8,
+    opacity: 20,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
   },
   buttonClose: {
-    backgroundColor: '#fcba03',
+    borderWidth: 1,
     borderRadius: 8,
     padding: 10,
     margin: 5,
     elevation: 2,
   },
   buttonAddCart: {
-    backgroundColor: '#cc1d1d',
     borderRadius: 8,
+    borderWidth: 1,
     padding: 10,
     margin: 5,
     elevation: 2,
@@ -221,5 +233,53 @@ const styles = StyleSheet.create({
   },
   image: {
     borderRadius: 8,
+    marginBottom: 20
+  },
+  slyder: {
+    width: 'auto',
+    height: 40,
+    marginHorizontal: 20,
+    marginBottom: Platform.OS === 'ios' ? 100 : 0
+  },
+  textContainer: {
+    alignSelf: 'center',
+    marginBottom: 50,
+    borderBottomColor: '#a9081c',
+    borderBottomWidth: 2,
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 50,
+
+  },
+  countContainer: {
+    flex:1,
+    flexDirection:'row',
+    alignItems: 'center',
+    alignContent: 'space-between',
+  },
+  countText: {
+    fontWeight: 'bold',
+    textAlign: 'center',
+    padding:5,
+  },
+  decreaseButton: {
+    borderRadius: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    margin: 5,
+    elevation: 2,
+    width: 35,
+    height: 35,
+  },
+  increaseButton: {
+    borderRadius: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    margin: 5,
+    elevation: 2,
+    width: 35,
+    height: 35,
   },
 });
