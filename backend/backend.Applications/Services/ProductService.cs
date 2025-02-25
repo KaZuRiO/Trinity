@@ -8,9 +8,9 @@ namespace backend.Applications.Service
     {
     }
     
-    public class ProductService : BaseService<ProductRepository, Product>
+    public class ProductService : BaseService<IProductRepository, Product>, IProductService
     {
-        public ProductService(ProductRepository repository) : base(repository)
+        public ProductService(IProductRepository repository) : base(repository)
         {
         }
     }

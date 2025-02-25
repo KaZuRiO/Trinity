@@ -17,34 +17,30 @@ using System;
 
 namespace backend.Applications.Service
 {
-    public interface IAuthService : IBaseService<User>
+    public interface IAuthService
     {
         Task<string?> Login(string email, string password);
         Task<string?> Register(RegisterDto registerDto);
     }
-    public class AuthService : BaseService<UserRepository, User>
+    public class AuthService : IAuthService
     {
-        private readonly UserRepository _userRepository;
-        private readonly UserService _userService;
-        private readonly RoleService _roleService;
+        private readonly IUserService _userService;
+        private readonly IRoleService _roleService;
 
-        public AuthService(UserRepository repository, UserService userService, RoleService roleService) : base(repository)
+        public AuthService(IUserRepository repository, IUserService userService, IRoleService roleService)
         {
-            _userRepository = repository;
             _userService = userService ?? throw new ArgumentNullException(nameof(userService));
             _roleService = roleService ?? throw new ArgumentNullException(nameof(roleService));
         }
 
         public async Task<string?> Login(string email, string password)
         {
-            var user = await _userRepository.GetUserByMail(email);
+            var user = await _userService.GetUserByMail(email);
             if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
             {
                 return null;
             }
-            var token = GenerateJwtToken(user);
-
-            return token;
+            return GenerateJwtToken(user);
         }
 
         public async Task<string?> Register(RegisterDto registerDto)

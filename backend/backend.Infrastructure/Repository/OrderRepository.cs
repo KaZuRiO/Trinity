@@ -4,7 +4,10 @@ using backend.Infrastructure.Base;
 
 namespace backend.Infrastructure.Repository
 {
-  public class OrderRepository : BaseRepository<Order, CoreDbContext>
+  public interface IOrderRepository : IBaseRepository<Order>
+  {
+  }
+  public class OrderRepository : BaseRepository<Order, CoreDbContext>, IOrderRepository
   {
     public OrderRepository(CoreDbContext context) : base(context)
     {

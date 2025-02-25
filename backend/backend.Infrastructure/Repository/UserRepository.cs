@@ -5,7 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Infrastructure.Repository
 {
-  public class UserRepository : BaseRepository<User, CoreDbContext>
+  public interface IUserRepository : IBaseRepository<User>
+  {
+    Task<User?> GetUserByMail(string email);
+  }
+  public class UserRepository : BaseRepository<User, CoreDbContext>, IUserRepository
   {
     public UserRepository(CoreDbContext context) : base(context)
     {
@@ -13,7 +17,7 @@ namespace backend.Infrastructure.Repository
 
     public async Task<User?> GetUserByMail(string email)
     {
-      return await _dbContext.Users.FirstOrDefaultAsync(x => x.Email == email);
+      return await _dbContext.Set<User>().Include(x => x.Role).FirstOrDefaultAsync(x => x.Email == email);
     }
   }
 }

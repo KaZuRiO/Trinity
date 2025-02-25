@@ -6,12 +6,18 @@ namespace backend.Applications.Service
 {
     public interface IBrandService : IBaseService<Brand>
     {
+        Task<Brand?> GetBrandByLibelle(string name);
     }
 
-    public class BrandService : BaseService<BrandRepository, Brand>, IBrandService
+    public class BrandService : BaseService<IBrandRepository, Brand>, IBrandService
     {
-        public BrandService(BrandRepository repository) : base(repository)
+        public BrandService(IBrandRepository repository) : base(repository)
         {
+        }
+
+        public async Task<Brand?> GetBrandByLibelle(string name)
+        {
+            return await _repository.GetBrandByLibelle(name);
         }
     }
 }

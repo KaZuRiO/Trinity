@@ -10,18 +10,15 @@ namespace backend.Applications.Service
         Task<User?> GetUserByMail(string email);
     }
 
-    public class UserService : BaseService<UserRepository, User>, IUserService
+    public class UserService : BaseService<IUserRepository, User>, IUserService
     {
-        private readonly UserRepository _userRepository;
-
-        public UserService(UserRepository repository) : base(repository)
+        public UserService(IUserRepository repository) : base(repository)
         {
-            _userRepository = repository;
         }
 
         public async Task<User?> GetUserByMail(string email)
         {
-            return await _userRepository.GetUserByMail(email);
+            return await _repository.GetUserByMail(email);
         }
     }
 }

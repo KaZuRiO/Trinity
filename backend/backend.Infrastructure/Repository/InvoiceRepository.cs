@@ -4,7 +4,10 @@ using backend.Infrastructure.Base;
 
 namespace backend.Infrastructure.Repository
 {
-  public class InvoiceRepository : BaseRepository<Invoice, CoreDbContext>
+  public interface IInvoiceRepository : IBaseRepository<Invoice>
+  {
+  }
+  public class InvoiceRepository : BaseRepository<Invoice, CoreDbContext>, IInvoiceRepository
   {
     public InvoiceRepository(CoreDbContext context) : base(context)
     {

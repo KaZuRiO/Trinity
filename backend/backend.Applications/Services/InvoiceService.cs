@@ -7,9 +7,9 @@ namespace backend.Applications.Service
     public interface IInvoiceService : IBaseService<Invoice>
     {
     }
-    public class InvoiceService : BaseService<InvoiceRepository, Invoice>
+    public class InvoiceService : BaseService<IInvoiceRepository, Invoice>, IInvoiceService
     {
-        public InvoiceService(InvoiceRepository repository) : base(repository)
+        public InvoiceService(IInvoiceRepository repository) : base(repository)
         {
         }
     }
