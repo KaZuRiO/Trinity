@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
   input: {
     borderColor: '#757d77',
     paddingLeft: 10,
-    marginBottom: 10,
     height: 50,
     width: "100%",
     borderWidth: 1,
