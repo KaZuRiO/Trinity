@@ -73,7 +73,10 @@ export default function ProfileScreen() {
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <ThemedText style={styles.title}>Profile</ThemedText>
       <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
-        <Image source={require('@/assets/images/react-logo.png')} style={styles.editImage} />
+      <Image
+        source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
+        style={styles.SetingImage}
+      />
       </TouchableOpacity>
       <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
 
@@ -121,6 +124,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 30,
   },
+  SetingImage: {
+    width: 25,
+    height: 25,
+    alignSelf: 'center',
+    marginBottom: 15,
+  },
   card: {
     borderRadius: 8,
     borderColor: '#ccc',
@@ -139,12 +148,11 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 18,
-    fontWeight: 'bold',
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    padding: 8,
-    marginBottom: 15,
+    padding: 10,
+    marginBottom: 20,
   },
   editIcon: {
     position: 'absolute',
