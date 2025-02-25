@@ -6,12 +6,13 @@ using backend.Applications.Service;
 
 namespace backend.Applications
 {
-    public static class DependencyInjections
+  public static class DependencyInjections
+  {
+    public static IServiceCollection AddApplications(this IServiceCollection services, IConfiguration configuration)
     {
-        public static IServiceCollection AddApplications(this IServiceCollection services, IConfiguration configuration)
-        {
-            services.AddScoped<IBrandService, BrandService>();
-            return services;
-        }
+      services.AddScoped<IBrandService, BrandService>();
+      services.AddScoped<IReportsService, ReportsService>();
+      return services;
     }
+  }
 }

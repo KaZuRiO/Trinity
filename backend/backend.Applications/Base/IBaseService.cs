@@ -10,6 +10,7 @@ namespace backend.Applications.Base
     Task AddAsync(T entity);
     Task UpdateAsync(T entity);
     Task DeleteAsync(int id);
-    
+    Task<int> Count();
+    Task<int> Count(Expression<Func<T, bool>> where);
   }
 }

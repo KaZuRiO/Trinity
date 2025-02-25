@@ -12,5 +12,7 @@ namespace backend.Infrastructure.Base
     Task AddAsync(T entityToAdd);
     Task UpdateAsync(T modifiedEntity);
     Task DeleteAsync(int id);
+    Task<int> Count();
+    Task<int> Count(Expression<Func<T, bool>> where);
   }
 }

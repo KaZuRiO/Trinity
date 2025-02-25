@@ -1,17 +1,30 @@
 using backend.Applications.Base;
 using backend.Domain.Models;
 using backend.Infrastructure.Repository;
+using backend.Domain.Dto;
 
 namespace backend.Applications.Service
 {
-    public interface IProductService : IBaseService<Product>
+  public interface IProductService : IBaseService<Product>
+  {
+    List<EfficientElementDto> MostEfficientProducts(int number);
+    List<EfficientElementDto> WorstEfficientProducts(int number);
+  }
+
+  public class ProductService : BaseService<IProductRepository, Product>, IProductService
+  {
+    public ProductService(ProductRepository repository) : base(repository)
     {
     }
-    
-    public class ProductService : BaseService<ProductRepository, Product>
+
+    public List<EfficientElementDto> MostEfficientProducts(int number)
     {
-        public ProductService(ProductRepository repository) : base(repository)
-        {
-        }
+      return _repository.MostEfficientProducts(number);
     }
+
+    public List<EfficientElementDto> WorstEfficientProducts(int number)
+    {
+      return _repository.WorstEfficientProducts(number);
+    }
+  }
 }

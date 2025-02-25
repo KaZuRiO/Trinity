@@ -44,5 +44,16 @@ namespace backend.Applications.Base
     {
       await _repository.DeleteAsync(id);
     }
+
+    public async Task<int> Count()
+    {
+      return await _repository.Count();
+    }
+
+    public async Task<int> Count(Expression<Func<TEntity, bool>> where)
+    {
+      return await _repository.Count(where);
+    }
+
   }
 }

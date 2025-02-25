@@ -15,7 +15,8 @@ namespace backend.Infrastructure
             config.GetConnectionString("DefaultConnection"))
           );
 
-      services.AddScoped<BrandRepository, BrandRepository>();
+      services.AddScoped<IBrandRepository, BrandRepository>();
+      services.AddScoped<IProductRepository, ProductRepository>();
       return services;
     }
 

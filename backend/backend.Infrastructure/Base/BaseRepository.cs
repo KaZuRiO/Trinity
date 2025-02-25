@@ -96,6 +96,30 @@ namespace backend.Infrastructure.Base
         throw new Exception($"Error when deleting entity: {ex.Message}");
       }
     }
+
+    public async Task<int> Count()
+    {
+      try
+      {
+        return await _dbContext.Set<TEntity>().CountAsync();
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when counting entity: {ex.Message}");
+      }
+    }
+
+    public async Task<int> Count(Expression<Func<TEntity, bool>> where)
+    {
+      try
+      {
+        return await _dbContext.Set<TEntity>().CountAsync(where);
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when counting entity: {ex.Message}");
+      }
+    }
   }
 }
 
