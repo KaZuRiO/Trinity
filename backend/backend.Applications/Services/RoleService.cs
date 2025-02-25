@@ -8,9 +8,9 @@ namespace backend.Applications.Service
     {
     }
     
-    public class RoleService : BaseService<RoleRepository, Role>
+    public class RoleService : BaseService<IRoleRepository, Role>, IRoleService
     {
-        public RoleService(RoleRepository repository) : base(repository)
+        public RoleService(IRoleRepository repository) : base(repository)
         {
         }
     }

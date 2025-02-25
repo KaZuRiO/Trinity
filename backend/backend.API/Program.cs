@@ -12,7 +12,6 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplications(builder.Configuration);
 builder.Services.AddSwaggerGen();
 
-Console.WriteLine(builder.Configuration.GetConnectionString("DefaultConnection"));
 
 var app = builder.Build();
 

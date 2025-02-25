@@ -16,7 +16,12 @@ namespace backend.Infrastructure
           );
 
       services.AddScoped<IBrandRepository, BrandRepository>();
+      services.AddScoped<ICategoryRepository, CategoryRepository>();
+      services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+      services.AddScoped<IOrderRepository, OrderRepository>();
       services.AddScoped<IProductRepository, ProductRepository>();
+      services.AddScoped<IUserRepository, UserRepository>();
+      services.AddScoped<IRoleRepository, RoleRepository>();
       return services;
     }
 

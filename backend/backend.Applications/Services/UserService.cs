@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using backend.Applications.Base;
 using backend.Domain.Models;
 using backend.Infrastructure.Repository;
@@ -7,12 +8,20 @@ namespace backend.Applications.Service
 {
   public interface IUserService : IBaseService<User>
   {
-  }
-  public class UserService : BaseService<UserRepository, User>
-  {
-    public UserService(UserRepository repository) : base(repository)
-    {
-    }
+    Task<User?> GetUserByMail(string email);
   }
 
+
+  public class UserService : BaseService<IUserRepository, User>, IUserService
+  {
+    public UserService(IUserRepository repository) : base(repository)
+    {
+    }
+
+    public async Task<User?> GetUserByMail(string email)
+    {
+      return await _repository.GetUserByMail(email);
+    }
+  }
 }
+

@@ -7,9 +7,9 @@ namespace backend.Applications.Service
     public interface IOrderService : IBaseService<Order>
     {
     }
-    public class OrderService : BaseService<OrderRepository, Order>
+    public class OrderService : BaseService<IOrderRepository, Order>, IOrderService
     {
-        public OrderService(OrderRepository repository) : base(repository)
+        public OrderService(IOrderRepository repository) : base(repository)
         {
         }
     }

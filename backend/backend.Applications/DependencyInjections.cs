@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using backend.Domain.Base;
 using backend.Applications.Service;
+using backend.Services;
 
 namespace backend.Applications
 {
@@ -11,8 +12,16 @@ namespace backend.Applications
     public static IServiceCollection AddApplications(this IServiceCollection services, IConfiguration configuration)
     {
       services.AddScoped<IBrandService, BrandService>();
+      services.AddScoped<ICategoryService, CategoryService>();
+      services.AddScoped<IInvoiceService, InvoiceService>();
+      services.AddScoped<IOrderService, OrderService>();
+      services.AddScoped<IProductService, ProductService>();
+      services.AddScoped<IUserService, UserService>();
+      services.AddScoped<IRoleService, RoleService>();
+      services.AddScoped<IAuthService, AuthService>();
       services.AddScoped<IReportsService, ReportsService>();
       return services;
+
     }
   }
 }
