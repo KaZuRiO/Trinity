@@ -87,18 +87,18 @@ export default function ProfileScreen() {
       />
       {isEditing && (
         <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.buttonSave} onPress={handleSaveItem}>
-            <ThemedText style={styles.buttonText}>Save</ThemedText>
+          <TouchableOpacity style={[styles.buttonSave, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleSaveItem}>
+            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Save</ThemedText>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.buttonCancel} onPress={handleCancelEdit}>
-            <ThemedText style={styles.buttonText}>Cancel</ThemedText>
+          <TouchableOpacity style={[styles.buttonCancel, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]} onPress={handleCancelEdit}>
+            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cancel</ThemedText>
           </TouchableOpacity>
         </View>
       )}
       { !isEditing && (
       <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.buttonDisconnected} onPress={handleSaveItem}>
-            <ThemedText style={styles.buttonTextDisconnected}>Disconnected</ThemedText>
+          <TouchableOpacity style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleSaveItem}>
+            <ThemedText style={[styles.buttonTextDisconnected, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Logout</ThemedText>
           </TouchableOpacity>
         </View>)}
     </View>
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 20,
-    margin: 20,
+    margin: 10,
   },
   input: {
     fontSize: 18,
