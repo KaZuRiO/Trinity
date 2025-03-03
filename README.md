@@ -28,7 +28,7 @@ DO NOT UPDATE .env FILE
 
 ### Mobile
 
-Mobile application was done with expo, ensure you've installed it.
+Mobile application was made with expo, ensure you've installed it.
 
 
 ```
