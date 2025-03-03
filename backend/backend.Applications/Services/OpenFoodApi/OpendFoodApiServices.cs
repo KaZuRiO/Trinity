@@ -5,7 +5,14 @@ using backend.Domain.Dto.OpenFoodApi;
 
 namespace backend.Services
 {
-    public class OpenFood
+
+    public interface IOpenFood
+    {
+        Task<OpenFoodDto?> GetProductInfo(string barcode);
+        Task<OpenFoodSearchDto?> GetByName(string name);
+    }
+
+    public class OpenFood : IOpenFood
     {
         private const string BaseUrl = "https://world.openfoodfacts.net/api/v2/";
         private readonly HttpClient _httpClient;

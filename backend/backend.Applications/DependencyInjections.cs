@@ -21,6 +21,7 @@ namespace backend.Applications
       services.AddScoped<IRoleService, RoleService>();
       services.AddScoped<IAuthService, AuthService>();
       services.AddScoped<IReportsService, ReportsService>();
+      services.AddScoped<IOpenFood, OpenFood>();
       services.AddAuthConfig(configuration);
       return services;
 
