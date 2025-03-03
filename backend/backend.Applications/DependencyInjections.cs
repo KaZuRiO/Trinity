@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using backend.Domain.Base;
 using backend.Applications.Service;
 using backend.Services;
+using backend.Applications.Configurations;
 
 namespace backend.Applications
 {
@@ -20,6 +21,7 @@ namespace backend.Applications
       services.AddScoped<IRoleService, RoleService>();
       services.AddScoped<IAuthService, AuthService>();
       services.AddScoped<IReportsService, ReportsService>();
+      services.AddAuthConfig(configuration);
       return services;
 
     }
