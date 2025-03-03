@@ -16,7 +16,9 @@ const MAPPING = {
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
   'arrow.2.squarepath':'personal-video',
-  'cart.fill': 'shopping-cart'
+  'cart.fill': 'shopping-cart',
+  'flipphone': 'flip-camera-android'
+
   
 } as Partial<
   Record<
@@ -44,5 +46,5 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
-  return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
+  return <MaterialIcons color={color} size={size} name={MAPPING[name]}/>;
 }

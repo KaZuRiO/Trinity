@@ -1,19 +1,34 @@
 import { Text, Image, type TextProps, StyleSheet, View } from "react-native";
 import { ProductType } from "@/constants/Types";
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 export type ThemedTextProps = TextProps & {
   product: ProductType;
 };
 
 export function ProductCard({ product }: ThemedTextProps) {
+  const colorScheme = useColorScheme();
   return (
-    <View style={[styles.card, styles.shadowProp]}>
+    <View
+      style={[
+        styles.card,
+        styles.shadowProp,
+        { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
+      ]}
+    >
       <Image source={{ uri: product.picture }} style={styles.pic} />
       <View style={styles.textContainer}>
-        <Text style={styles.heading}>
+        <Text
+          style={[
+            styles.heading,
+            { color: colorScheme === "dark" ? "#fff" : "#000" },
+          ]}
+        >
           {product.name} - {product.price * 100}€
         </Text>
-        <Text>{product.nutritionalInfo}</Text>
+        <Text style={{ color: colorScheme === "dark" ? "#fff" : "#000" }}>
+          {product.nutritionalInfo}
+        </Text>
       </View>
     </View>
   );
@@ -33,6 +48,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     width: "100%",
     marginVertical: 10,
+    overflow: "hidden",
   },
   shadowProp: {
     shadowColor: "#171717",
@@ -45,6 +61,7 @@ const styles = StyleSheet.create({
     height: "100%",
     objectFit: "contain",
     padding: 10,
+    borderRadius: 10,
   },
   textContainer: {
     padding: 20,

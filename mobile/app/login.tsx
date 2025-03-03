@@ -4,12 +4,12 @@ import { Link, useNavigation } from 'expo-router';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function Login() {
   const [username, onChangeUsername] = React.useState('');
   const [password, onChangePassword] = React.useState('');
-  const themeColor = useThemeColor({ light: "#000000", dark: "#ffffff" }, 'text')
+  const themeColor = useColorScheme();
 
   return (
     <ParallaxScrollView
@@ -32,8 +32,7 @@ export default function Login() {
             value={username}
             placeholder="Tap here your username"
             keyboardType="default"
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -48,8 +47,8 @@ export default function Login() {
             placeholder="Tap here your password"
             keyboardType="default"
             textContentType='password'
-            placeholderTextColor={themeColor}
-            color={themeColor}
+            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+
             style={styles.input}
           />
         </ThemedText>
