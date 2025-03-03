@@ -1,12 +1,13 @@
 import { Text, Image, type TextProps, StyleSheet, View } from "react-native";
 import { CategoryType, ProductType } from "@/constants/Types";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { Link } from "expo-router";
 
 export type CategoryCard = TextProps & {
   category: CategoryType;
 };
 
-const categoryMap = {
+const categoryMap: Record<number, string> = {
   1: "🍫",
   2: "🥩",
   3: "🥦",
@@ -16,25 +17,33 @@ const categoryMap = {
 export function CategoryCard({ category }: CategoryCard) {
   const colorScheme = useColorScheme();
   return (
-    <View
-      style={[
-        styles.card,
-        styles.shadowProp,
-        { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
-      ]}
+    <Link
+      href={{
+        pathname: "/category/[id]",
+        params: { id: category.id },
+      }}
     >
-      <Text style={styles.emoji}>{categoryMap[category.id]}</Text>
-      <View style={styles.textContainer}>
-        <Text
-          style={[
-            styles.heading,
-            { color: colorScheme === "dark" ? "#fff" : "#000" },
-          ]}
-        >
-          {category.libelle}
-        </Text>
+      {category.id}
+      <View
+        style={[
+          styles.card,
+          styles.shadowProp,
+          { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
+        ]}
+      >
+        <Text style={styles.emoji}>{categoryMap[category.id]}</Text>
+        <View style={styles.textContainer}>
+          <Text
+            style={[
+              styles.heading,
+              { color: colorScheme === "dark" ? "#fff" : "#000" },
+            ]}
+          >
+            {category.libelle}
+          </Text>
+        </View>
       </View>
-    </View>
+    </Link>
   );
 }
 

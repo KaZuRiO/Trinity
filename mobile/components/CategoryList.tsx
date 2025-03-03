@@ -10,11 +10,7 @@ export function CategoryList({ categories }: ThemedTextProps) {
   return (
     <View style={styles.container}>
       {categories.map((category, index) => (
-        <CategoryCard
-          key={index}
-          category={category}
-          style={styles.categoryCard}
-        />
+        <CategoryCard key={index} category={category} />
       ))}
     </View>
   );
@@ -51,12 +47,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   container: {
-    flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-  },
-  categoryCard: {
-    width: "48%", // Pour que deux cartes tiennent sur une ligne avec un peu d'espace
-    marginBottom: 10,
   },
 });
