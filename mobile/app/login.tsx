@@ -1,6 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Button, TextInput, View } from 'react-native';
-import { Link, useNavigation } from 'expo-router';
+import { Image, StyleSheet, TouchableOpacity, Button, Text, TextInput, View } from 'react-native';
+import { Link } from 'expo-router';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -9,7 +9,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 export default function Login() {
   const [username, onChangeUsername] = React.useState('');
   const [password, onChangePassword] = React.useState('');
-  const themeColor = useColorScheme();
+  const colorScheme = useColorScheme();
 
   return (
     <ParallaxScrollView
@@ -32,7 +32,7 @@ export default function Login() {
             value={username}
             placeholder="Tap here your username"
             keyboardType="default"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -47,27 +47,29 @@ export default function Login() {
             placeholder="Tap here your password"
             keyboardType="default"
             textContentType='password'
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
 
             style={styles.input}
           />
         </ThemedText>
       </ThemedView>
 
-      <ThemedView style={styles.stepContainerButton}>
-        <Link href="/">
-          <View style={styles.buttonlogin}>
-            <ThemedText type="defaultSemiBold">Log In</ThemedText>
-          </View>
-        </Link>
-        <ThemedText type="default">Or</ThemedText>
-        <Link href="/register">
-          <View style={styles.buttonregister}>
-            <ThemedText type="defaultSemiBold">Register</ThemedText>
-          </View>
-        </Link>
-      </ThemedView>
-
+      <View style={styles.containerButton}>
+        {/* Button Log In */}
+        <TouchableOpacity
+          style={[styles.buttonlogin, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+          <Link href="/">
+            <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Login</Text>
+          </Link>
+        </TouchableOpacity>
+        {/* Button Register */}
+        <TouchableOpacity
+          style={[styles.buttonregister, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+          <Link href="/register">
+            <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Register</Text>
+          </Link>
+        </TouchableOpacity>
+      </View>
     </ParallaxScrollView>
   );
 }
@@ -103,35 +105,39 @@ const styles = StyleSheet.create({
     bottom: 0,
     position: "absolute"
   },
+  containerButton: {
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
   buttonlogin: {
-    backgroundColor: '#fcba03',
-    justifyContent: "center",
-    height: 40,
-    width: 100,
-    marginTop: 10,
-    marginBottom: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    verticalAlign: "middle"
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 90,
   },
   buttonregister: {
-    backgroundColor:'#ead25e',
-    justifyContent: "center",
-    height: 40,
-    width: 100,
-    marginTop: 10,
-    marginBottom: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    verticalAlign: "middle"
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 90,
+  },
+  textStyle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   input: {
-  borderColor: '#757d77',
-  paddingLeft: 10,
-  height: 50,
-  width: "100%",
-  borderWidth: 1,
-  borderRadius: 5,
-}
+    borderColor: '#757d77',
+    paddingLeft: 10,
+    height: 50,
+    width: "100%",
+    borderWidth: 1,
+    borderRadius: 5,
+  },
+
 
 });

@@ -4,8 +4,8 @@ import { Modal, Button, Pressable, Alert, TextInput, StyleSheet, Text, Image, To
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import Slider from '@react-native-community/slider';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { Link } from 'expo-router';
+
 const products =
 {
   id: 1,
@@ -36,7 +36,7 @@ export default function Scan() {
   const [barCodeData, setBarCodeData] = useState(false);
   const [zoom, setZoom] = useState(0);
   const [count, setCount] = useState(1);
-  const themeColor = useColorScheme();
+  const colorScheme = useColorScheme();
 
 
   if (!permission) {
@@ -83,43 +83,45 @@ export default function Scan() {
           closeModal()
         }}>
         <View style={styles.containerView}>
-          <View style={[styles.modalView, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }]}>
+          <View style={[styles.modalView, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>
             <Image source={require('@/assets/images/image3.png')} style={styles.image} />
-            <Text style={[styles.productName, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{products.name}</Text>
+            <Text style={[styles.productName, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{products.name}</Text>
             <View style={styles.countContainer}>
               <TouchableOpacity onPress={() => setCount(prevCount => Math.max(1, prevCount - 1))}
-                style={[styles.decreaseButton, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>
-                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>-</Text>
+                style={[styles.decreaseButton, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+                <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>-</Text>
               </TouchableOpacity>
               <TextInput
                 editable
                 keyboardType='number-pad'
                 value={String(count)}
                 onChange={(e) => setCount(parseInt(e.nativeEvent.text, 10) || 1)}
-                placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
-                style={[styles.inputCount, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}
+                placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+                style={[styles.inputCount, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
               />
               <TouchableOpacity onPress={() => setCount(count + 1)}
-                style={[styles.increaseButton, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>
-                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>+</Text>
+                style={[styles.increaseButton, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+                <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>+</Text>
               </TouchableOpacity>
             </View>
-            <Text style={[styles.productPrice, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{products.price} €</Text>
-            <Text style={[styles.productDesc, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>{products.nutritionalInfo}</Text>
-            <Text style={[styles.modalText, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>Bar code with type {barCodeType} and data {barCodeData} has been scanned!</Text>
+            <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{products.price} €</Text>
+            <Text style={[styles.productDesc, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{products.nutritionalInfo}</Text>
+            <Text style={[styles.modalText, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Bar code with type {barCodeType} and data {barCodeData} has been scanned!</Text>
 
             <View style={styles.containerButton}>
               {/* Button Add to Cart */}
               <TouchableOpacity
-                style={[styles.buttonAddCart, { backgroundColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}
-                onPress={() => {closeModal(), setCount(1)}}>
-                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#000000' : '#ffffff' }]}>Add Cart</Text>
+                style={[styles.buttonAddCart, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                onPress={() => { closeModal(), setCount(1) }}>
+                <Link href="/cart">
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Add Cart</Text>
+                </Link>
               </TouchableOpacity>
               {/* Button Close Modal */}
               <TouchableOpacity
-                style={[styles.buttonClose, { backgroundColor: themeColor === 'dark' ? '#000000' : '#ffffff' }, { borderColor: themeColor === 'dark' ? '#ffffff' : '#000000' }]}
-                onPress={() => {closeModal(), setCount(1)}}>
-                <Text style={[styles.textStyle, { color: themeColor === 'dark' ? '#ffffff' : '#000000' }]}>Close</Text>
+                style={[styles.buttonClose, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                onPress={() => { closeModal(), setCount(1) }}>
+                <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Close</Text>
               </TouchableOpacity>
             </View>
 
@@ -209,6 +211,10 @@ const styles = StyleSheet.create({
     margin: 5,
     elevation: 2,
   },
+  containerButton: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
   buttonAddCart: {
     borderRadius: 8,
     borderWidth: 1,
@@ -217,7 +223,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   textStyle: {
-    color: 'white',
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
   },
@@ -238,10 +244,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 13,
   },
-  containerButton: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
+
   image: {
     borderRadius: 8,
     marginBottom: 20,

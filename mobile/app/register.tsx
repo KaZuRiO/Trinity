@@ -1,6 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Button, TextInput, View } from 'react-native';
-import { Link, useNavigation } from 'expo-router';
+import { Image, StyleSheet, Button, Text, TouchableOpacity, TextInput, View } from 'react-native';
+import { Link } from 'expo-router';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -20,7 +20,7 @@ export default function Register() {
   // const [role, onChangeRole] = React.useState('');
   // const [orders, onChangeOrder] = React.useState('');
   // const [isActive, onChangeIsActive] = React.useState(false);
-  const themeColor = useColorScheme();
+  const colorScheme = useColorScheme();
 
   return (
     <ParallaxScrollView
@@ -44,9 +44,8 @@ export default function Register() {
             placeholder="Tap here your firstName"
             keyboardType="default"
             textContentType="name"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
-
           />
         </ThemedText>
       </ThemedView>
@@ -60,12 +59,8 @@ export default function Register() {
             placeholder="Tap here your lastName"
             keyboardType="default"
             textContentType="name"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
-
-
-
-
           />
         </View>
       </ThemedView>
@@ -79,9 +74,8 @@ export default function Register() {
             placeholder="Tap here your email"
             keyboardType="default"
             textContentType="emailAddress"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
-
           />
         </ThemedText>
       </ThemedView>
@@ -95,9 +89,8 @@ export default function Register() {
             placeholder="Tap here your password"
             keyboardType="default"
             textContentType="password"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
-
           />
         </ThemedText>
       </ThemedView>
@@ -111,7 +104,7 @@ export default function Register() {
             placeholder="Tap here your phoneNumber"
             keyboardType="numeric"
             textContentType="telephoneNumber"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -126,7 +119,7 @@ export default function Register() {
             placeholder="Tap here your adress"
             keyboardType="default"
             textContentType="addressCity"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -141,7 +134,7 @@ export default function Register() {
             placeholder="Tap here your city"
             keyboardType="default"
             textContentType="addressCity"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -156,7 +149,7 @@ export default function Register() {
             placeholder="Tap here your country"
             keyboardType="default"
             textContentType="countryName"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
@@ -171,20 +164,21 @@ export default function Register() {
             placeholder="Tap here your zipcode"
             keyboardType="numeric"
             textContentType="postalCode"
-            placeholderTextColor={themeColor === 'dark' ? '#ffffff' : '#000000'}
+            placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
             style={styles.input}
           />
         </ThemedText>
       </ThemedView>
 
-      <ThemedView style={styles.stepContainerButton}>
-        <Link href="/">
-          <View style={styles.button}>
-            <ThemedText type="defaultSemiBold">Register</ThemedText>
-          </View>
-        </Link>
-      </ThemedView>
-
+      {/* Button Register */}
+      <View style={styles.containerButton}>
+        <TouchableOpacity
+          style={[styles.buttonRegister, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+          <Link href="/login">
+            <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Register</Text>
+          </Link>
+        </TouchableOpacity>
+      </View>
     </ParallaxScrollView>
   );
 }
@@ -220,17 +214,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     position: "absolute"
   },
-  button: {
-    backgroundColor: '#fcba03',
-    justifyContent: "center",
-    height: 40,
-    width: 100,
-    marginTop: 10,
-    marginBottom: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    verticalAlign: "middle"
-  },
   input: {
     borderColor: '#757d77',
     paddingLeft: 10,
@@ -238,5 +221,23 @@ const styles = StyleSheet.create({
     width: "100%",
     borderWidth: 1,
     borderRadius: 5,
-  }
+  },
+  buttonRegister: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 90
+  },
+  textStyle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  containerButton: {
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
+
 });
