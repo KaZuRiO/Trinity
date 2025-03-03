@@ -11,12 +11,12 @@ namespace backend.API.Controllers
 {
   [ApiController]
   [Route("[controller]")]
-  public class ProductsController(IProductService productService, IBrandService brandService, ICategoryService categoryService, OpenFood openFood) : ControllerBase
+  public class ProductsController(IProductService productService, IBrandService brandService, ICategoryService categoryService, IOpenFood openFood) : ControllerBase
   {
     private readonly IProductService _productService = productService;
     private readonly IBrandService _brandService = brandService;
     private readonly ICategoryService _categoryService = categoryService;
-    private readonly OpenFood _openFood = openFood;
+    private readonly IOpenFood _openFood = openFood;
 
     [HttpGet]
     [Authorize]
