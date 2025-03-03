@@ -66,11 +66,12 @@ namespace backend.Infrastructure.Base
       }
     }
 
-    public async Task UpdateAsync(TEntity modifiedEntity)
+    public async Task UpdateAsync(int id, TEntity modifiedEntity)
     {
       try
       {
-        _dbContext.Entry(this).CurrentValues.SetValues(modifiedEntity);
+        var entity = await GetById(id);
+        _dbContext.Entry(entity).CurrentValues.SetValues(modifiedEntity);
         await _dbContext.SaveChangesAsync();
       }
       catch (Exception ex)

@@ -10,7 +10,7 @@ namespace backend.Infrastructure.Base
     Task<List<T>> GetAllAsync();
     Task<List<T>> GetAllAsync(Expression<Func<T, bool>> where);
     Task AddAsync(T entityToAdd);
-    Task UpdateAsync(T modifiedEntity);
+    Task UpdateAsync(int id, T modifiedEntity);
     Task DeleteAsync(int id);
     Task<int> Count();
     Task<int> Count(Expression<Func<T, bool>> where);

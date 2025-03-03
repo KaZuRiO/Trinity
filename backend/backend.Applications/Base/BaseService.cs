@@ -35,9 +35,9 @@ namespace backend.Applications.Base
       await _repository.AddAsync(entity);
     }
 
-    public async Task UpdateAsync(TEntity entity)
+    public async Task UpdateAsync(int id, TEntity entity)
     {
-      await _repository.UpdateAsync(entity);
+      await _repository.UpdateAsync(id, entity);
     }
 
     public async Task DeleteAsync(int id)

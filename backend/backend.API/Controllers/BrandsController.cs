@@ -59,7 +59,7 @@ namespace backend.API.Controllers
         return NotFound();
       }
       brandToModify.Libelle = brandDto.Libelle;
-      await _brandService.UpdateAsync(brandToModify);
+      await _brandService.UpdateAsync(id, brandToModify);
       return Ok(brandToModify);
     }
 
