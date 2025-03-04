@@ -19,6 +19,14 @@ namespace backend.Infrastructure.Repository
     {
       return await _dbContext.Set<User>().Include(x => x.Role).FirstOrDefaultAsync(x => x.Email == email);
     }
+
+    public override async Task<List<User>> GetAllAsync()
+    {
+      return await _dbContext.Set<User>()
+        .Include(x => x.Role)
+        .AsNoTracking()
+        .ToListAsync();
+    }
   }
 }
 
