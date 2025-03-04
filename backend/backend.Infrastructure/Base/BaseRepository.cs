@@ -71,6 +71,10 @@ namespace backend.Infrastructure.Base
       try
       {
         var entity = await GetById(id);
+        if (entity == null)
+        {
+          throw new Exception("Not found");
+        }
         _dbContext.Entry(entity).CurrentValues.SetValues(modifiedEntity);
         await _dbContext.SaveChangesAsync();
       }
@@ -102,7 +106,7 @@ namespace backend.Infrastructure.Base
     {
       try
       {
-        return await _dbContext.Set<TEntity>().CountAsync();
+        return await _dbContext.Set<TEntity>().AsNoTracking().CountAsync();
       }
       catch (Exception ex)
       {
@@ -114,7 +118,7 @@ namespace backend.Infrastructure.Base
     {
       try
       {
-        return await _dbContext.Set<TEntity>().CountAsync(where);
+        return await _dbContext.Set<TEntity>().AsNoTracking().CountAsync(where);
       }
       catch (Exception ex)
       {

@@ -7,6 +7,8 @@ namespace backend.Applications.Service
     Task<ClientTypeDto> ClientTypeKpiData();
     List<EfficientElementDto> MostEfficientProductsKpiData();
     List<EfficientElementDto> WorstEfficientProductsKpiData();
+    List<EfficientElementDto> MostEfficientCategoriesKpiData();
+    Task<Dictionary<string, int>> TrendKpiData();
   }
 
   public class ReportsService : IReportsService
@@ -14,30 +16,35 @@ namespace backend.Applications.Service
     private readonly IUserService _userService;
     private readonly IProductService _productService;
     private readonly IInvoiceService _invoiceService;
+    private readonly ICategoryService _categoryService;
+    private readonly IOrderService _orderService;
 
     public ReportsService(
         IUserService userService,
         IProductService productService,
-        IInvoiceService invoiceService
+        IInvoiceService invoiceService,
+        ICategoryService categoryService,
+        IOrderService orderService
         )
     {
       _userService = userService;
       _productService = productService;
       _invoiceService = invoiceService;
+      _categoryService = categoryService;
+      _orderService = orderService;
     }
 
     public async Task<ClientTypeDto> ClientTypeKpiData()
     {
-      var result = new ClientTypeDto();
-
-      result.TotalUsers = await _userService.Count();
-      result.ClientWithoutOrders = await _userService.Count(u => !u.Orders.Any());
-      result.ClientsWithOneOrder = await _userService.Count(u => u.Orders.Count == 1);
-
       var monthAgo = DateTime.UtcNow.AddMonths(-2);
-      result.OldClients = await _userService.Count(u => u.Orders.All(o => o.ValidateAt < monthAgo));
-      result.RegularClients = await _userService.Count(u => u.Orders.Any(o => o.ValidateAt > monthAgo));
-
+      var result = new ClientTypeDto()
+      {
+        TotalUsers = await _userService.Count(),
+        ClientWithoutOrders = await _userService.Count(u => !u.Orders.Any()),
+        ClientsWithOneOrder = await _userService.Count(u => u.Orders.Count == 1),
+        OldClients = await _userService.Count(u => u.Orders.All(o => o.ValidateAt < monthAgo)),
+        RegularClients = await _userService.Count(u => u.Orders.Any(o => o.ValidateAt > monthAgo))
+      };
       return result;
     }
 
@@ -49,6 +56,29 @@ namespace backend.Applications.Service
     public List<EfficientElementDto> WorstEfficientProductsKpiData()
     {
       return _productService.WorstEfficientProducts(5);
+    }
+
+    public List<EfficientElementDto> MostEfficientCategoriesKpiData()
+    {
+      return _categoryService.MostEfficient(5);
+    }
+
+    public async Task<Dictionary<string, int>> TrendKpiData()
+    {
+      var orders = await _orderService.GetAllAsync(i => i.IsValid
+          && i.ValidateAt != null
+          && i.ValidateAt < DateTime.UtcNow.AddDays(-7)
+          );
+
+      var trend = new Dictionary<string, int>();
+      for (int i = 0; i < 7; i++)
+      {
+        var downDate = DateTime.UtcNow.AddDays(-i - 1);
+        var upDate = DateTime.UtcNow.AddDays(-i);
+        var count = await _orderService.Count(o => o.ValidateAt < upDate && o.ValidateAt > downDate);
+        trend.Add($"day{i}", count);
+      }
+      return trend;
     }
   }
 }
