@@ -11,7 +11,7 @@ namespace backend.Domain.Dto
 
   public class EfficientElementDto
   {
-    public string Name { get; set; }
+    public string Name { get; set; } = String.Empty;
     public int Quantity { get; set; }
   }
 }
