@@ -39,4 +39,6 @@ And other services, a service for an API
 
 ## backend.API
 
-API is entrypoint of the API where contains all controllers 
+API is entrypoint of the API where contains all controllers
+
+Controllers only use services, would never use anything else
