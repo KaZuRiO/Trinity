@@ -28,7 +28,7 @@ namespace backend.Infrastructure.Base
       }
     }
 
-    public async Task<List<TEntity>> GetAllAsync()
+    public virtual async Task<List<TEntity>> GetAllAsync()
     {
       try
       {
