@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, Platform } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 const cartItems = [
-  { id: '1', name: 'Item 1', price: 110, image: require('@/assets/images/image1.png') },
-  { id: '2', name: 'Item 2', price: 290, image: require('@/assets/images/image2.png') },
-  { id: '3', name: 'Item 3', price: 810, image: require('@/assets/images/image3.png') },
+  { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '2', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '3', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
 ];
 
 export default function CartScreen() {
   const [items, setItems] = useState(cartItems);
+  const colorScheme = useColorScheme();
 
   const handleRemoveItem = (id: string) => {
-    // Fonction pour supprimer un produit du panier de la base de données
     console.log(`Remove item with id: ${id}`);
     setItems(items.filter(item => item.id !== id));
   };
@@ -33,34 +34,42 @@ export default function CartScreen() {
     );
   };
 
-  const renderItem = ({ item }: { item: { id: string; name: string; price: number; image: any } }) => (
-    <View style={styles.card}>
+  const handleQuantityChange = (id: string, quantity: number) => {
+    if (quantity === 0) {
+      confirmRemoveItem(id);
+    } else {
+      setItems(items.map(item => item.id === id ? { ...item, quantity } : item));
+    }
+  };
+
+  const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
+    <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <Image source={item.image} style={styles.itemImage} />
       <View style={styles.itemDetails}>
-        <Text style={styles.itemName}>{item.name}</Text>
+        <Text style={[styles.itemName, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.name}</Text>
       </View>
-      <Text style={styles.itemPrice}>${item.price}</Text>
+      <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>${item.price}</Text>
       <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
         <Text style={styles.removeButtonText}>✕</Text>
       </TouchableOpacity>
     </View>
   );
 
-  const total = items.reduce((sum, item) => sum + item.price, 0);
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Cart</Text>
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+      <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
       <FlatList
         data={items}
         renderItem={renderItem}
         keyExtractor={item => item.id}
       />
-      <View style={styles.totalContainer}>
-        <Text style={styles.totalText}>Total: ${total}</Text>
+      <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+        <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
       </View>
-      <TouchableOpacity style={styles.checkoutButton} onPress={() => alert('Proceed to Checkout')}>
-        <Text style={styles.checkoutButtonText}>Checkout</Text>
+      <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
+        <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
       </TouchableOpacity>
     </View>
   );
@@ -110,6 +119,10 @@ const styles = StyleSheet.create({
     color: '#888',
     textAlign: 'right',
     flex: 1,
+  },
+  picker: {
+    height: 50,
+    width: 100,
   },
   removeButton: {
     marginLeft: 16,
