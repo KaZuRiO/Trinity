@@ -23,7 +23,6 @@ export function CategoryCard({ category }: CategoryCard) {
         params: { id: category.id },
       }}
     >
-      {category.id}
       <View
         style={[
           styles.card,
