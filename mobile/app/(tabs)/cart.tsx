@@ -112,9 +112,9 @@ export default function CartScreen() {
           keyExtractor={item => item.id}
           contentContainerStyle={{ paddingBottom: 200 }} 
         />
-        <View style={styles.footer}>
-          <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-            <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
+        <View style={[styles.footer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+          <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
+            <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
           </View>
           <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
             <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
@@ -124,6 +124,7 @@ export default function CartScreen() {
     </KeyboardAvoidingView>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
@@ -225,6 +226,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
+    marginBottom: Platform.OS === 'ios' ? 100 : 16,
   },
   checkoutButtonText: {
     fontSize: 18,
