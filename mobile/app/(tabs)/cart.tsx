@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 const cartItems = [
@@ -10,6 +10,8 @@ const cartItems = [
 
 export default function CartScreen() {
   const [items, setItems] = useState(cartItems);
+  const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
+  const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
 
   const handleRemoveItem = (id: string) => {
@@ -34,12 +36,24 @@ export default function CartScreen() {
     );
   };
 
-  const handleQuantityChange = (id: string, quantity: number) => {
-    if (quantity === 0) {
+  const handleQuantityChange = (id: string, quantity: string) => {
+    const quantityNumber = parseInt(quantity, 10);
+    if (isNaN(quantityNumber)) {
+      setItems(items.map(item => item.id === id ? { ...item, quantity: 0 } : item));
+    } else if (quantityNumber === 0) {
       confirmRemoveItem(id);
     } else {
-      setItems(items.map(item => item.id === id ? { ...item, quantity } : item));
+      setItems(items.map(item => item.id === id ? { ...item, quantity: quantityNumber } : item));
     }
+  };
+
+  const handleQuantityInputChange = (text: string) => {
+    setQuantityInput(text);
+  };
+
+  const handleQuantityInputBlur = (id: string) => {
+    handleQuantityChange(id, quantityInput);
+    setEditingQuantityId(null);
   };
 
   const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
@@ -47,6 +61,23 @@ export default function CartScreen() {
       <Image source={item.image} style={styles.itemImage} />
       <View style={styles.itemDetails}>
         <Text style={[styles.itemName, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.name}</Text>
+        {editingQuantityId === item.id ? (
+          <TextInput
+            style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+            value={quantityInput}
+            onChangeText={handleQuantityInputChange}
+            onBlur={() => handleQuantityInputBlur(item.id)}
+            keyboardType="numeric"
+            autoFocus
+          />
+        ) : (
+          <TouchableOpacity onPress={() => {
+            setEditingQuantityId(item.id);
+            setQuantityInput(String(item.quantity));
+          }}>
+            <Text style={[styles.itemQuantity, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Quantity: {item.quantity}</Text>
+          </TouchableOpacity>
+        )}
       </View>
       <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>${item.price}</Text>
       <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
@@ -58,20 +89,29 @@ export default function CartScreen() {
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-      <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
-      <FlatList
-        data={items}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-      />
-      <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-        <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+    >
+      <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+        <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
+        <FlatList
+          data={items}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          ListFooterComponent={
+            <>
+              <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+                <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
+              </View>
+              <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
+                <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
+              </TouchableOpacity>
+            </>
+          }
+        />
       </View>
-      <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
-        <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
-      </TouchableOpacity>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -114,15 +154,23 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
+  itemQuantity: {
+    fontSize: 16,
+    color: '#888',
+  },
   itemPrice: {
     fontSize: 16,
     color: '#888',
     textAlign: 'right',
     flex: 1,
   },
-  picker: {
-    height: 50,
-    width: 100,
+  input: {
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 15,
+    //padding: 8,
+    marginBottom: 5,
   },
   removeButton: {
     marginLeft: 16,
