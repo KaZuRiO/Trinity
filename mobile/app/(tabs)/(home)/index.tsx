@@ -1,71 +1,32 @@
 import { Image, StyleSheet, View } from "react-native";
-import { Link, useNavigation } from 'expo-router';
+import { Link, useNavigation } from "expo-router";
 
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { ProductList } from "@/components/ProductList";
+import { CategoryList } from "@/components/CategoryList";
 
-const products = [
+const categories = [
   {
     id: 1,
-    name: "Nutella",
-    price: 0.09,
-    nutritionalInfo: "Huile de palme pas mal",
-    quantityInStock: 100,
-    category: {
-      id: 1,
-      libelle: "Chocolat",
-      products: [],
-    },
-    brand: {
-      id: 1,
-      libelle: "Nutella",
-      products: [],
-    },
-    barcode: "1234567890123",
-    picture:
-      "https://ciss-imagearticle.s3.fr-par.scw.cloud/747049/149964/big_1_20250717.jpg",
+    libelle: "Chocolat",
+    products: [],
   },
   {
     id: 2,
-    name: "Pom Pote",
-    price: 0.02,
-    nutritionalInfo: "Huile de palme pas mal",
-    quantityInStock: 100,
-    category: {
-      id: 1,
-      libelle: "Chocolat",
-      products: [],
-    },
-    brand: {
-      id: 1,
-      libelle: "Nutella",
-      products: [],
-    },
-    barcode: "1234567890123",
-    picture:
-      "https://www.alphaprix.com/27825-superlarge_default/pom-potes-pomme-gourdes-90g-sans-sucre-ajoute.jpg",
+    libelle: "Viande",
+    products: [],
   },
   {
     id: 3,
-    name: "Kinder Coutry",
-    price: 0.03,
-    nutritionalInfo: "Huile de palme pas mal",
-    quantityInStock: 100,
-    category: {
-      id: 1,
-      libelle: "Chocolat",
-      products: [],
-    },
-    brand: {
-      id: 1,
-      libelle: "Nutella",
-      products: [],
-    },
-    barcode: "1234567890123",
-    picture: "https://media.maxiburo.fr/j2svp/zoom/79/67/68/796768.jpg",
+    libelle: "Epicerie",
+    products: [],
+  },
+  {
+    id: 4,
+    libelle: "Légumes",
+    products: [],
   },
 ];
 
@@ -85,14 +46,14 @@ export default function HomeScreen() {
         <HelloWave />
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Your products :</ThemedText>
-        <ProductList products={products} />
+        <ThemedText type="subtitle">All categories :</ThemedText>
+        <CategoryList categories={categories} />
       </ThemedView>
       <Link href="/login">
-                <View>
-                  <ThemedText type="defaultSemiBold">login</ThemedText>
-                </View>
-              </Link>
+        <View>
+          <ThemedText type="defaultSemiBold">login</ThemedText>
+        </View>
+      </Link>
       <Link href="/register">
         <View>
           <ThemedText type="defaultSemiBold">Register</ThemedText>
