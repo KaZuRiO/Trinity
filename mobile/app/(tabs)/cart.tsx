@@ -6,6 +6,15 @@ const cartItems = [
   { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
   { id: '2', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
   { id: '3', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '4', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '5', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '6', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '7', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '8', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '9', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '10', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '11', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '12', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
 ];
 
 export default function CartScreen() {
@@ -61,23 +70,25 @@ export default function CartScreen() {
       <Image source={item.image} style={styles.itemImage} />
       <View style={styles.itemDetails}>
         <Text style={[styles.itemName, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.name}</Text>
-        {editingQuantityId === item.id ? (
-          <TextInput
-            style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-            value={quantityInput}
-            onChangeText={handleQuantityInputChange}
-            onBlur={() => handleQuantityInputBlur(item.id)}
-            keyboardType="numeric"
-            autoFocus
-          />
-        ) : (
-          <TouchableOpacity onPress={() => {
-            setEditingQuantityId(item.id);
-            setQuantityInput(String(item.quantity));
-          }}>
-            <Text style={[styles.itemQuantity, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Quantity: {item.quantity}</Text>
-          </TouchableOpacity>
-        )}
+        <View style={styles.quantityContainer}>
+          {editingQuantityId === item.id ? (
+            <TextInput
+              style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+              value={quantityInput}
+              onChangeText={handleQuantityInputChange}
+              onBlur={() => handleQuantityInputBlur(item.id)}
+              keyboardType="numeric"
+              autoFocus
+            />
+          ) : (
+            <TouchableOpacity onPress={() => {
+              setEditingQuantityId(item.id);
+              setQuantityInput(String(item.quantity));
+            }}>
+              <Text style={[styles.itemQuantity, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Quantity: {item.quantity}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
       <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>${item.price}</Text>
       <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
@@ -99,17 +110,16 @@ export default function CartScreen() {
           data={items}
           renderItem={renderItem}
           keyExtractor={item => item.id}
-          ListFooterComponent={
-            <>
-              <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-                <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
-              </View>
-              <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
-                <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
-              </TouchableOpacity>
-            </>
-          }
+          contentContainerStyle={{ paddingBottom: 200 }} 
         />
+        <View style={styles.footer}>
+          <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+            <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Total: ${total}</Text>
+          </View>
+          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
+            <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -120,7 +130,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#f8f8f8',
-    paddingBottom: Platform.OS === 'ios' ? 100 : 16, 
   },
   title: {
     fontSize: 24,
@@ -132,7 +141,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 8,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 20,
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -154,8 +163,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
+  quantityContainer: {
+    height: 40, // Fixed height to prevent resizing
+    justifyContent: 'center',
+  },
   itemQuantity: {
-    fontSize: 16,
+    fontSize: 14, // Reduced font size
     color: '#888',
   },
   itemPrice: {
@@ -165,12 +178,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   input: {
-    fontSize: 16,
+    fontSize: 12,
     borderWidth: 1,
     borderColor: '#ccc',
-    borderRadius: 15,
-    //padding: 8,
-    marginBottom: 5,
+    borderRadius: 8,
+    padding: 4,
+    marginBottom: 15,
   },
   removeButton: {
     marginLeft: 16,
@@ -179,8 +192,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: 'red',
   },
+  footer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 16,
+    backgroundColor: '#FFF',
+  },
   totalContainer: {
-    marginTop: 16,
     padding: 16,
     backgroundColor: '#fff',
     borderRadius: 8,
@@ -189,6 +209,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
+    marginBottom: 16,
   },
   totalText: {
     fontSize: 20,
@@ -199,7 +220,6 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
-    marginTop: 16,
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
