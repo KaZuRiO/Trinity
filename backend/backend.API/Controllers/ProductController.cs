@@ -23,7 +23,7 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
-      var products = await _productService.GetAllAsync();
+      var products = await _productService.GetAll();
       return Ok(products);
     }
 
@@ -169,7 +169,7 @@ namespace backend.API.Controllers
 
       if (openFoodProduct?.Products == null)
       {
-        return NotFound(new { message = $"Aucun produit trouvé pour le code-barres: {name}" });
+        return NotFound(new { message = $"Aucun produit avec le nom : {name}" });
       }
 
       var firstProduct = openFoodProduct.Products[0];
