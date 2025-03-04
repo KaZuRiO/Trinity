@@ -1,0 +1,18 @@
+using backend.Domain.Base;
+using Npgsql.Replication;
+using System.Linq.Expressions;
+
+namespace backend.Infrastructure.Base
+{
+  public interface IBaseRepository<T> where T : BaseEntity
+  {
+    Task<T?> GetById(int id);
+    Task<List<T>> GetAllAsync();
+    Task<List<T>> GetAllAsync(Expression<Func<T, bool>> where);
+    Task AddAsync(T entityToAdd);
+    Task UpdateAsync(int id, T modifiedEntity);
+    Task DeleteAsync(int id);
+    Task<int> Count();
+    Task<int> Count(Expression<Func<T, bool>> where);
+  }
+}

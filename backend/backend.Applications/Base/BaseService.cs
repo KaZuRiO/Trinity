@@ -1,0 +1,59 @@
+using backend.Domain.Base;
+using System.Linq.Expressions;
+using backend.Infrastructure.Base;
+
+namespace backend.Applications.Base
+{
+  public class BaseService<TRepository, TEntity> : IBaseService<TEntity>
+    where TRepository : IBaseRepository<TEntity>
+    where TEntity : BaseEntity
+  {
+    protected readonly TRepository _repository;
+
+    public BaseService(TRepository repository)
+    {
+      _repository = repository;
+    }
+
+    public async Task<TEntity?> GetById(int id)
+    {
+      return await _repository.GetById(id);
+    }
+
+    public async Task<List<TEntity>> GetAllAsync()
+    {
+      return await _repository.GetAllAsync();
+    }
+
+    public async Task<List<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>> where)
+    {
+      return await _repository.GetAllAsync(where);
+    }
+
+    public async Task AddAsync(TEntity entity)
+    {
+      await _repository.AddAsync(entity);
+    }
+
+    public async Task UpdateAsync(int id, TEntity entity)
+    {
+      await _repository.UpdateAsync(id, entity);
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+      await _repository.DeleteAsync(id);
+    }
+
+    public async Task<int> Count()
+    {
+      return await _repository.Count();
+    }
+
+    public async Task<int> Count(Expression<Func<TEntity, bool>> where)
+    {
+      return await _repository.Count(where);
+    }
+
+  }
+}

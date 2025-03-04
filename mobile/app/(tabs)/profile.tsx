@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, Platform } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text, Image, TextInput, Platform } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { Link } from 'expo-router';
 
 const UserProfile = [
   { id: '1', firstname: 'Fujin', name: 'Windbreaker', age: 23, sex: 'Homme', city: 'Paris' },
@@ -73,10 +74,10 @@ export default function ProfileScreen() {
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <ThemedText style={styles.title}>Profile</ThemedText>
       <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
-      <Image
-        source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
-        style={styles.SetingImage}
-      />
+        <Image
+          source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
+          style={styles.SetingImage}
+        />
       </TouchableOpacity>
       <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
 
@@ -86,21 +87,37 @@ export default function ProfileScreen() {
         keyExtractor={item => item.id}
       />
       {isEditing && (
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={[styles.buttonSave, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleSaveItem}>
-            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Save</ThemedText>
+        <View style={styles.containerSaveCancel}>
+          {/* Button Log In */}
+          <TouchableOpacity
+            style={[styles.buttonSave, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+            onPress={handleSaveItem}>
+            <Link href="/profile">
+              <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Save</Text>
+            </Link>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.buttonCancel, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]} onPress={handleCancelEdit}>
-            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cancel</ThemedText>
+          {/* Button Register */}
+          <TouchableOpacity
+            style={[styles.buttonCancel, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+            onPress={handleCancelEdit}>
+            <Link href="/profile">
+              <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Cancel</Text>
+            </Link>
           </TouchableOpacity>
         </View>
       )}
-      { !isEditing && (
-      <View style={styles.buttonContainer}>
-          <TouchableOpacity style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleSaveItem}>
-            <ThemedText style={[styles.buttonTextDisconnected, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Logout</ThemedText>
+      {!isEditing && (
+        <View style={styles.containerLogout}>
+          {/* Button Logout*/}
+          <TouchableOpacity
+            style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+            onPress={handleSaveItem}>
+            <Link href="/login">
+              <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Logout</Text>
+            </Link>
           </TouchableOpacity>
-        </View>)}
+        </View>
+      )}
     </View>
   );
 }
@@ -143,11 +160,11 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   itemName: {
-    fontSize: 20,
-    margin: 10,
+    fontSize: 16,
+    margin: 8,
   },
   input: {
-    fontSize: 18,
+    fontSize: 16,
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
@@ -163,52 +180,52 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
   },
-  buttonContainer: {
+  containerLogout: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginTop: 16,
   },
-  buttonSave: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
-  },
-  buttonCancel: {
-    backgroundColor: '#cc1d1d',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
-  },
   buttonDisconnected: {
-    backgroundColor: '#cc1d1d',
-    padding: 20,
+    padding: 10,
     borderRadius: 8,
     marginBottom: 30,
     alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    elevation: 2,
+    borderWidth: 1,
+    margin: 5,
+    width: 80,
+  },
+  textStyle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   buttonText: {
     fontWeight: 'bold',
-    color: '#fff',
   },
   buttonTextDisconnected: {
     fontWeight: 'bold',
-    color: '#fff',
     fontSize: 20,
+  },
+  containerSaveCancel: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    marginBottom: 10
+  },
+  buttonSave: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 80,
+  },
+  buttonCancel: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 80,
   },
 });
