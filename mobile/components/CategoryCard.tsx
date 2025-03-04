@@ -56,11 +56,10 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     flexDirection: "row",
-    gap: 5,
-    backgroundColor: "white",
+    justifyContent: "flex-start",
+    alignItems: "center",
     borderRadius: 8,
     width: "100%",
-    marginVertical: 10,
     overflow: "hidden",
   },
   shadowProp: {

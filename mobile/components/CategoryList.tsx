@@ -1,6 +1,7 @@
-import { Text, Image, type TextProps, StyleSheet, View } from "react-native";
+import { FlatList, type TextProps, StyleSheet } from "react-native";
 import { CategoryType } from "@/constants/Types";
 import { CategoryCard } from "./CategoryCard";
+import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 
 export type ThemedTextProps = TextProps & {
   categories: CategoryType[];
@@ -8,46 +9,24 @@ export type ThemedTextProps = TextProps & {
 
 export function CategoryList({ categories }: ThemedTextProps) {
   return (
-    <View style={styles.container}>
-      {categories.map((category, index) => (
-        <CategoryCard key={index} category={category} />
-      ))}
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <FlatList
+          data={categories}
+          renderItem={({ item }) => <CategoryCard category={item} />}
+          keyExtractor={(item) => item.id.toString()}
+          scrollEnabled={false}
+        />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 13,
-  },
-  card: {
-    flex: 1,
-    flexDirection: "row",
-    gap: 5,
-    backgroundColor: "white",
-    borderRadius: 8,
-    width: "100%",
-    marginVertical: 10,
-  },
-  shadowProp: {
-    shadowColor: "#171717",
-    shadowOffset: { width: -2, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-  },
-  pic: {
-    width: 100,
-    height: "100%",
-    objectFit: "contain",
-    padding: 10,
-  },
-  textContainer: {
-    padding: 20,
+  row: {
+    justifyContent: "space-between",
   },
   container: {
-    flexWrap: "wrap",
-    justifyContent: "space-between",
+    paddingHorizontal: 10,
   },
 });
