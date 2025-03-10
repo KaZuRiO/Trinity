@@ -1,5 +1,4 @@
 import { Tabs } from 'expo-router';
-
 import React from 'react'; 
 import { Platform } from 'react-native'; 
 import { HapticTab } from '@/components/HapticTab'; 
@@ -57,5 +56,13 @@ export default function TabLayout() {
           <IconSymbol size={28} name='person' color={color} />,
       }} 
     /> 
+      <Tabs.Screen
+        name="test"
+        options={{
+          title: 'Test',
+          tabBarIcon: ({ color }) =>
+            <IconSymbol size={28} name='person' color={color} />,
+        }}
+      /> 
     </Tabs> ); 
   }
