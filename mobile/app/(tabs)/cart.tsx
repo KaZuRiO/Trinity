@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { createOrder, captureOrder } from '@/services/paypalServices';
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
@@ -22,6 +23,7 @@ export default function CartScreen() {
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
+  const [loading, setLoading] = useState(false);
 
   const handleRemoveItem = (id: string) => {
     console.log(`Remove item with id: ${id}`);
@@ -63,6 +65,49 @@ export default function CartScreen() {
   const handleQuantityInputBlur = (id: string) => {
     handleQuantityChange(id, quantityInput);
     setEditingQuantityId(null);
+  };
+
+  const handlechekout = async () => {
+    setLoading(true);
+    try {
+      const orderData = {
+        purchase_units: [
+          {
+            amount: {
+              currency_code: 'EUR',
+              value: items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2),
+            },
+            items: items.map(item => ({
+              name: item.name,
+              unit_amount: {
+                currency_code: 'EUR',
+                value: item.price.toFixed(2),
+              },
+              quantity: item.quantity,
+            })),
+          },
+        ],
+      };
+
+      const orderResponse = await createOrder(orderData);
+      console.log('Order created:', orderResponse);
+
+      if (!orderResponse.id) {
+        throw new Error('Order id missing');
+      }
+
+      const captureResponse = await captureOrder(orderResponse.id);
+      console.log('Order captured:', captureResponse);
+
+      console.log("Succes");
+    }
+    catch (error) {
+      console.error('Error creating order:', error);
+      alert('Error creating order');
+    }
+    finally {
+      setLoading(false);
+    }
   };
 
   const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
@@ -110,13 +155,13 @@ export default function CartScreen() {
           data={items}
           renderItem={renderItem}
           keyExtractor={item => item.id}
-          contentContainerStyle={{ paddingBottom: 200 }} 
+          contentContainerStyle={{ paddingBottom: 200 }}
         />
         <View style={[styles.footer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
           <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
             <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
           </View>
-          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => alert('Proceed to Checkout')}>
+          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handlechekout()} disabled={loading}>
             <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
           </TouchableOpacity>
         </View>
