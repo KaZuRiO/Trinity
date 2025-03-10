@@ -31,7 +31,7 @@ export const createOrder = async (data: CardData): Promise<CreateOrderResponse> 
 
 export const captureOrder = async (orderId: string) => {
   try {
-    const response = await fetch(`${API_URL}/checkout/orders/${orderId}`, {
+    const response = await fetch(`${API_URL}/checkout/orders/${orderId}/capture`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

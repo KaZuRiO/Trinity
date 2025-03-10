@@ -89,7 +89,7 @@ namespace backend.API.Controllers
             return result;
         }
 
-        [HttpPost("orders/{orderID}")]
+        [HttpPost("orders/{orderID}/capture")]
         public async Task<IActionResult> CaptureOrder(string orderID)
         {
             try

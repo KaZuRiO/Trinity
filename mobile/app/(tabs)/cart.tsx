@@ -96,6 +96,18 @@ export default function CartScreen() {
         throw new Error('Order id missing');
       }
 
+      let linkApprouve = '';
+
+      orderResponse.links.forEach(link => {
+        if (link.rel === 'approve') {
+          linkApprouve = link.href;
+        }
+      });
+
+      if (linkApprouve) {
+        window.location.href = linkApprouve;
+      }
+
       const captureResponse = await captureOrder(orderResponse.id);
       console.log('Order captured:', captureResponse);
 
