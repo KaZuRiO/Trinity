@@ -1,0 +1,2 @@
+export const base_url="http://10.74.254.23:8888"
+export const bearer="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZ2l2ZW5fbmFtZSI6ImdyZWcgdGVjaCIsImFjY2Vzc19sZXZlbCI6IjUiLCJqdGkiOiIxYTMwYzUyMy1jOGU3LTQ3ZDktYjI3NC0yM2JjNzhiYjUxM2YiLCJleHAiOjE3NDE2MTc1Mjd9.R-HRPKRl_fs1RBCIZG0X3A7Tr7bRkXhWccbmmM-N-CI"
