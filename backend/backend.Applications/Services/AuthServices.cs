@@ -17,90 +17,90 @@ using System;
 
 namespace backend.Applications.Service
 {
-    public interface IAuthService
+  public interface IAuthService
+  {
+    Task<string?> Login(string email, string password);
+    Task<string?> Register(RegisterDto registerDto);
+  }
+  public class AuthService : IAuthService
+  {
+    private readonly IUserService _userService;
+    private readonly IRoleService _roleService;
+
+    public AuthService(IUserRepository repository, IUserService userService, IRoleService roleService)
     {
-        Task<string?> Login(string email, string password);
-        Task<string?> Register(RegisterDto registerDto);
+      _userService = userService ?? throw new ArgumentNullException(nameof(userService));
+      _roleService = roleService ?? throw new ArgumentNullException(nameof(roleService));
     }
-    public class AuthService : IAuthService
+
+    public async Task<string?> Login(string email, string password)
     {
-        private readonly IUserService _userService;
-        private readonly IRoleService _roleService;
+      var user = await _userService.GetUserByMail(email);
+      if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
+      {
+        return null;
+      }
+      return GenerateJwtToken(user);
+    }
 
-        public AuthService(IUserRepository repository, IUserService userService, IRoleService roleService)
-        {
-            _userService = userService ?? throw new ArgumentNullException(nameof(userService));
-            _roleService = roleService ?? throw new ArgumentNullException(nameof(roleService));
-        }
+    public async Task<string?> Register(RegisterDto registerDto)
+    {
+      var hashed = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
+      var role = await _roleService.GetById(registerDto.RoleId);
 
-        public async Task<string?> Login(string email, string password)
-        {
-            var user = await _userService.GetUserByMail(email);
-            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
-            {
-                return null;
-            }
-            return GenerateJwtToken(user);
-        }
+      if (role == null)
+      {
+        return null;
+      }
 
-        public async Task<string?> Register(RegisterDto registerDto)
-        {
-            var hashed = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
-            var role = await _roleService.GetById(registerDto.RoleId);
+      if (role.AccessLevel > 1)
+      {
+        return null;
+      }
 
-            if (role == null)
-            {
-                return null;
-            }
+      var user = new User
+      {
+        FirstName = registerDto.FirstName,
+        LastName = registerDto.LastName,
+        Email = registerDto.Email,
+        PhoneNumber = registerDto.PhoneNumber,
+        Password = hashed,
+        Role = role,
+        Adress = registerDto.Adress,
+        Zipcode = registerDto.Zipcode,
+        Country = registerDto.Country,
+        City = registerDto.City
+      };
 
-            if (role.AccessLevel > 1)
-            {
-                return null;
-            }
+      await _userService.AddAsync(user);
+      return GenerateJwtToken(user);
+    }
 
-            var user = new User
-            {
-                FirstName = registerDto.FirstName,
-                LastName = registerDto.LastName,
-                Email = registerDto.Email,
-                PhoneNumber = registerDto.PhoneNumber,
-                Password = hashed,
-                Role = role,
-                Adress = registerDto.Adress,
-                Zipcode = registerDto.Zipcode,
-                Country = registerDto.Country,
-                City = registerDto.City
-            };
-
-            await _userService.AddAsync(user);
-            return GenerateJwtToken(user);
-        }
-
-        private string GenerateJwtToken(User user)
-        {
-            var claims = new[]
-            {
+    private string GenerateJwtToken(User user)
+    {
+      var claims = new[]
+      {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.GivenName, user.FirstName + " " + user.LastName),
                 new Claim("access_level", user.Role.AccessLevel.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             };
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY") ?? ""));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+      var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY") ?? ""));
+      var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var token = new JwtSecurityToken(
-                claims: claims,
-                expires: DateTime.Now.AddMinutes(30),
-                signingCredentials: creds
-            );
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        public static bool VerifyAccess(ClaimsPrincipal user, int required_level)
-        {
-            var user_level = int.Parse(user.FindFirst("access_level")?.Value ?? "0");
-            return user_level >= required_level;
-        }
+      var token = new JwtSecurityToken(
+          claims: claims,
+          expires: DateTime.Now.AddMinutes(90),
+          signingCredentials: creds
+      );
+      return new JwtSecurityTokenHandler().WriteToken(token);
     }
+
+    public static bool VerifyAccess(ClaimsPrincipal user, int required_level)
+    {
+      var user_level = int.Parse(user.FindFirst("access_level")?.Value ?? "0");
+      return user_level >= required_level;
+    }
+  }
 }
