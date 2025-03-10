@@ -18,6 +18,7 @@ using IConfiguration = Microsoft.Extensions.Configuration.IConfiguration;
 namespace backend.API.Controllers
 {
     [ApiController]
+    [Route("[controller]")]
     public class CheckoutController : Controller
     {
         private readonly PaypalServerSdk.Standard.Controllers.OrdersController _ordersController;
@@ -58,7 +59,7 @@ namespace backend.API.Controllers
             _paymentsController = client.PaymentsController;
         }
 
-        [HttpPost("api/orders")]
+        [HttpPost("orders")]
         public async Task<IActionResult> CreateOrder([FromBody] dynamic cart)
         {
             try
@@ -97,7 +98,7 @@ namespace backend.API.Controllers
             return result;
         }
 
-        [HttpPost("api/orders/{orderID}/capture")]
+        [HttpPost("orders/{orderID}")]
         public async Task<IActionResult> CaptureOrder(string orderID)
         {
             try
