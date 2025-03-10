@@ -27,7 +27,6 @@ namespace backend.Applications.Configurations
           OnMessageReceived = context =>
           {
             var accessToken = context.Request.Cookies["token"];
-            Console.WriteLine($"Test configuration: {accessToken}");
             if (!string.IsNullOrEmpty(accessToken))
             {
               context.Token = accessToken;
