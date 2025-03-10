@@ -4,6 +4,7 @@ using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using backend.API.Attributes;
+using System.Security.Claims;
 
 namespace backend.API.Controllers
 {
@@ -19,7 +20,8 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
-      var orders = await _orderService.GetAllAsync();
+      var idUser = int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id) ? id : -1;
+      var orders = await _orderService.GetAllAsync(o => o.User.Id == idUser);
       return Ok(orders);
     }
 
