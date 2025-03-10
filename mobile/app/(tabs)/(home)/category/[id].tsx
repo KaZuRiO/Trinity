@@ -1,8 +1,8 @@
-import { useLocalSearchParams } from "expo-router";
-import { View, Image, Text, StyleSheet } from "react-native";
-import { ThemedText } from "@/components/ThemedText";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ProductList } from "@/components/ProductList";
+import React, { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { View, Image, Text, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
+import { ThemedText } from '@/components/ThemedText';
+import { ProductList } from '@/components/ProductList';
 
 const products = [
   {
@@ -115,24 +115,165 @@ const categoryMap: Record<number, string> = {
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  interface Category {
+    id: number;
+    libelle: string;
+    products: Product[];
+  }
+
+  interface Brand {
+    id: number;
+    libelle: string;
+    products: Product[];
+  }
+
+  interface Product {
+    id: number;
+    name: string;
+    price: number;
+    nutritionalInfo: string;
+    quantityInStock: number;
+    category: Category;
+    brand: Brand;
+    barcode: string;
+    picture: string;
+  }
+
+  const colorScheme = useColorScheme();
+
+  const handleProductPress = (product: Product) => {
+    setSelectedProduct(product);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedProduct(null);
+  };
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={<Image source={require("@/assets/images/category.jpg")} />}
-    >
-      <ThemedText type="subtitle"> Categorie {id}</ThemedText>
-      <ProductList
-        products={products.filter((c) => c.category.id.toString() === id)}
-      ></ProductList>
-    </ParallaxScrollView>
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+      <Image source={require("@/assets/images/category.jpg")} style={styles.headerImage} />
+      <ThemedText type="subtitle">Categorie {id}</ThemedText>
+      <FlatList
+        data={products.filter((c) => c.category.id.toString() === id)}
+        renderItem={({ item }) => (
+          <TouchableOpacity style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#141414FF' : '#fff' }]} onPress={() => handleProductPress(item)}>
+            <Image source={{ uri: item.picture }} style={styles.image} />
+            <View style={styles.details}>
+              <ThemedText style={styles.name}>{item.name}</ThemedText>
+              <ThemedText style={styles.price}>${item.price}</ThemedText>
+            </View>
+          </TouchableOpacity>
+        )}
+        keyExtractor={item => item.id.toString()}
+      />
+      {selectedProduct && (
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={!!selectedProduct}
+          onRequestClose={handleCloseModal}
+        >
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalContent, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+              <Image source={{ uri: selectedProduct.picture }} style={styles.imageInPopUp} />
+              <ThemedText style={[styles.modalTitleText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{selectedProduct.name}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Nutritional Info: {selectedProduct.nutritionalInfo}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Price: ${selectedProduct.price}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Category: {selectedProduct.category.libelle}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Brand: {selectedProduct.brand.libelle}</ThemedText>
+              <TouchableOpacity style={[styles.closeButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleCloseModal}>
+                <Text style={[styles.closeButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Close</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "flex-start",
+  },
+  headerImage: {
+    width: '100%',
+    height: 250,
+  },
+  card: {
+    flexDirection: 'row',
+    padding: 10,
+    marginVertical: 5,
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
+  },
+  imageInPopUp: {
+    width: 75,
+    height: 75,
+    borderRadius: 8,
+    marginBottom: 20,
+  },
+  image: {
+    width: 50,
+    height: 50,
+    borderRadius: 8,
+    marginRight: 10,
+  },
+  details: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  price: {
+    fontSize: 14,
+    color: '#888',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '80%',
+    backgroundColor: 'white',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#757d77',
+    padding: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 5,
+  },
+  modalText: {
+    fontSize: 16,
+    marginBottom: 8,
+  },
+  modalTitleText: {
+    fontSize: 20,
+    marginBottom: 8,
+    fontWeight: 'bold',
+  },
+  closeButton: {
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  closeButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
   },
 });
