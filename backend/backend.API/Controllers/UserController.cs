@@ -44,10 +44,12 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Post([FromBody] RegisterDto userDto)
     {
       var role = await _roleService.GetById(userDto.RoleId);
+      
       if (role == null)
       {
         return NotFound();
       }
+
 
       if (role.AccessLevel > RequiredAccessAttribute.GetAccessLevel(User))
       {
@@ -83,7 +85,7 @@ namespace backend.API.Controllers
       {
         return NotFound();
       }
-
+      
       var access = RequiredAccessAttribute.GetAccessLevel(User);
       if (user.Role.AccessLevel > access)
       {
@@ -125,7 +127,7 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Delete(int id)
     {
       await _userService.DeleteAsync(id);
-      return Ok();
+      return Ok();  
     }
   }
 }
