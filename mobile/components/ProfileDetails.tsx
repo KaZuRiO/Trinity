@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Text, Image, TextInput, Platform, KeyboardAvoidingView, FlatList } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { Link } from 'expo-router';
 
 const UserProfile = [
   { id: '1', firstname: 'Fujin', name: 'Windbreaker', age: 23, sex: 'Homme', city: 'Paris' },
 ];
 
-export default function ProfileDetails() {
+export default function ProfileScreen() {
   const [items, setItems] = useState(UserProfile);
   const [isEditing, setIsEditing] = useState(false);
   const [editedItem, setEditedItem] = useState(UserProfile[0]);
@@ -70,36 +71,86 @@ export default function ProfileDetails() {
   );
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+    >
       <FlatList
+        ListHeaderComponent={
+          <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+              <ThemedText style={styles.title}>Profile</ThemedText>
+              <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
+                <Image
+                  source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
+                  style={styles.SetingImage}
+                />
+              </TouchableOpacity>
+            <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
+          </View>
+        }
         data={items}
         renderItem={renderItem}
         keyExtractor={item => item.id}
+        ListFooterComponent={
+          isEditing ? (
+            <View style={styles.containerSaveCancel}>
+              <TouchableOpacity
+                style={[styles.buttonSave, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                onPress={handleSaveItem}>
+                <Link href="/profile">
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Save</Text>
+                </Link>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.buttonCancel, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                onPress={handleCancelEdit}>
+                <Link href="/profile">
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Cancel</Text>
+                </Link>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.containerLogout}>
+              <TouchableOpacity
+                style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                onPress={handleSaveItem}>
+                <Link href="/login">
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Logout</Text>
+                </Link>
+              </TouchableOpacity>
+            </View>
+          )
+        }
       />
-      {isEditing && (
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={[styles.buttonSave, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleSaveItem}>
-            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Save</ThemedText>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.buttonCancel, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleCancelEdit}>
-            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Cancel</ThemedText>
-          </TouchableOpacity>
-        </View>
-      )}
-      {!isEditing && (
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={[styles.buttonEdit, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleEditToggle}>
-            <ThemedText style={[styles.buttonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Edit</ThemedText>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    padding: 16,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 16,
+  },
+  scrollViewContent: {
+    flexGrow: 5,
+  },
+  title: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    paddingTop: 5,
+  },
+  profileImage: {
+    width: 75,
+    height: 75,
+    borderRadius: 50,
+    alignSelf: 'center',
+    marginBottom: 15,
+  },
+  SetingImage: {
+    width: 20,
+    height: 20,
   },
   card: {
     borderRadius: 8,
@@ -122,49 +173,65 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    padding: 10,
-    marginBottom: 20,
+    padding: 5,
+    marginBottom: 10,
   },
-  buttonContainer: {
+  editIcon: {
+    position: 'absolute',
+    top: 50,
+    right: 16,
+  },
+  editImage: {
+    width: 24,
+    height: 24,
+  },
+  containerLogout: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginTop: 16,
   },
-  buttonEdit: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
+  buttonDisconnected: {
+    padding: 10,
     borderRadius: 8,
+    marginBottom: 30,
     alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    elevation: 2,
+    borderWidth: 1,
+    margin: 5,
+    width: 80,
   },
-  buttonSave: {
-    backgroundColor: '#4CAF50',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
-  },
-  buttonCancel: {
-    backgroundColor: '#cc1d1d',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    shadowColor: '#757d77',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+  textStyle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   buttonText: {
     fontWeight: 'bold',
-    color: '#fff',
+  },
+  buttonTextDisconnected: {
+    fontWeight: 'bold',
+    fontSize: 20,
+  },
+  containerSaveCancel: {
+    flexDirection: 'row', 
+    justifyContent: 'space-around',
+    marginBottom: 10,
+    paddingTop: 25,
+  },
+  buttonSave: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 80,
+  },
+  buttonCancel: {
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 10,
+    margin: 5,
+    elevation: 2,
+    width: 80,
   },
 });
