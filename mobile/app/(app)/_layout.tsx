@@ -11,11 +11,8 @@ export default function AppLayout() {
   }
 
   if (!session) {
-    console.log("Pas de sessions");
     return <Redirect href="/login" />;
   }
-
-  console.log("Session en place :", session);
 
   return <Stack />;
 }
