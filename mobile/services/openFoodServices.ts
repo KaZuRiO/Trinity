@@ -1,4 +1,4 @@
-import { base_url, bearer } from "@/constants/Index";
+import { base_url,bearer  } from "@/constants/Index";
 import { ProductType } from '@/constants/Types';
 
 //GET ALL PRODUCT

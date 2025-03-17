@@ -1,5 +1,5 @@
-import { base_url, bearer } from '@/constants/index';
-import { InvoiceType } from  '@/types/index';
+import { base_url } from '@/constants/Index';
+import { InvoiceType } from  '@/constants/Types';
 
 
 

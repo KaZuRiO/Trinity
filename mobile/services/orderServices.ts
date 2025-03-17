@@ -1,5 +1,5 @@
-import { base_url, bearer } from '@/constants/index';
-import { OrderType } from  '@/types/index';
+import { base_url } from '@/constants/Index';
+import { OrderType } from  '@/constants/Types';
 
 
 //GET ALL ORDER

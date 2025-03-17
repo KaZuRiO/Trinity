@@ -1,5 +1,5 @@
-import { base_url, bearer } from '@/constants/index';
-import { CategoryType } from  '@/types/index';
+import { base_url } from '@/constants/Index';
+import { CategoryType } from  '@/constants/Types';
 
 
 

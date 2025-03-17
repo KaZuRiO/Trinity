@@ -1,4 +1,4 @@
-import { base_url, bearer } from '@/constants/Index';
+import { base_url } from '@/constants/Index';
 import { UserType } from '@/constants/Types';
 
 //GET ALL USER

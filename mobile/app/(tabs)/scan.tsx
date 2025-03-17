@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
-import { Modal, ActivityIndicator, Button, Pressable, Alert, TextInput, StyleSheet, Text, Image, TouchableOpacity, View, Platform } from 'react-native';
+import { Modal, ScrollView, ActivityIndicator, Button, Pressable, Alert, TextInput, StyleSheet, Text, Image, TouchableOpacity, View, Platform } from 'react-native';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import Slider from '@react-native-community/slider';
@@ -9,6 +9,7 @@ import { getProductWithBarcode } from "@/services/openFoodServices";
 import { ProductType } from "@/constants/Types";
 import ErrorView from '@/components/ScanErrorModal'; // Import the error view component
 import ScanErrorModal from "@/components/ScanErrorModal";
+import { addInvoice } from "@/services/invoiceServices";
 
 export default function Scan() {
   // States to manage camera and scanned product
@@ -17,20 +18,18 @@ export default function Scan() {
   const [scanned, setScanned] = useState(false);  // Whether a barcode has been scanned
   const [modalVisible, setModalVisible] = useState(false);  // Modal visibility state
   const [barCodeType, setBarCodeType] = useState('');  // Barcode type state
-  const [barCodeData, setBarCodeData] = useState(0);  // Barcode data state
+  const [barCodeData, setBarCodeData] = useState(null);  // Barcode data state
   const [zoom, setZoom] = useState(0);  // Zoom level of the camera
   const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
   const colorScheme = useColorScheme();  // Hook to manage light/dark color scheme
   const [productBarcode, setProductBarcode] = useState<ProductType>();  // Product data fetched with the barcode
-  const [statusCode, setStatusCode] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const resultProductBarcode = await getProductWithBarcode(barCodeData);
+        const resultProductBarcode = await getProductWithBarcode(barCodeData!);
         setError(null); // Reset any previous errors
         setProductBarcode(resultProductBarcode);
       } catch (err: any) {
@@ -43,6 +42,13 @@ export default function Scan() {
     fetchData();
   }, [barCodeData]);
 
+
+  const handleAddInvoice = async (data: ProductType, quantity:number) => {
+    data.quantityInStock=quantity
+    await addInvoice(data);
+    closeModal()
+  };
+  
 
 
   // Camera permission check
@@ -112,7 +118,8 @@ export default function Scan() {
 
           </View>
         </Modal>
-      ):(
+      ) : (
+        // Scrollable Modal Section
         <Modal
           animationType="slide"
           transparent={true}
@@ -120,7 +127,6 @@ export default function Scan() {
           onRequestClose={() => closeModal()}>
           <View style={styles.containerView}>
             <View style={[styles.modalView, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>
-
 
               {/* Picture */}
               <Image source={{ uri: productBarcode?.picture }} style={styles.image} />
@@ -148,18 +154,17 @@ export default function Scan() {
               {/* Price */}
               <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.price ? productBarcode.price : 0} €</Text>
               {/* Brand Name */}
-              {/* <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.brand.libelle ? productBarcode.brand.libelle : 'Unnamed Brand'}</Text> */}
+              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.brand.libelle ? productBarcode.brand.libelle : 'No Brand'}</Text>
               {/* Brand Name */}
-              {/* <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.category.libelle ? productBarcode.category.libelle : 'Unnamed Categories'}</Text> */}
+              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.category.libelle ? productBarcode.category.libelle : 'Uncategories'}</Text>
               {/* Nutritional Information */}
               <Text style={[styles.productDesc, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.nutritionalInfo}</Text>
-              <Text style={[styles.modalText, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>Bar code with type {barCodeType} and data {barCodeData} has been scanned!</Text>
 
               {/* Action buttons in the modal */}
               <View style={styles.containerButton}>
                 <TouchableOpacity
                   style={[styles.buttonAddCart, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
-                  onPress={() => { closeModal(), setQuantity(1) }}>
+                    onPress={() => { handleAddInvoice(productBarcode!, quantity), setQuantity(1) }}>
                   <Link href="/cart">
                     <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Add Cart</Text>
                   </Link>
@@ -211,11 +216,10 @@ const styles = StyleSheet.create({
   message: { textAlign: 'center', paddingBottom: 10 },
   camera: { flex: 1 },
   buttonFlip: { flex: 1, margin: 27, alignSelf: 'flex-end', justifyContent: 'flex-end', alignItems: 'center', alignContent: 'flex-end' },
-  containerView: { flex: 1, justifyContent: 'flex-start', alignItems: 'center', marginTop: Platform.OS === 'ios' ? 50 : 0, },
-  modalView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', padding: 35, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 550, width: 350, },
-  
-  modalErrorView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', padding: 35, alignItems: 'center', justifyContent:'space-between', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 550, width: 350, },
-  
+  containerView: { flex: 1, justifyContent: 'flex-start', alignItems: 'center', marginTop: Platform.OS === 'ios' ? 50 : 0,  padding:0},
+  modalView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', paddingHorizontal: 5, paddingVertical:10, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 570, width: 350, },
+  modalErrorView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', padding: 35, alignItems: 'center', justifyContent: 'space-between', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 550, width: 350, },
+  modalScrollViewContent: { paddingBottom: 20 },
   buttonPermission: { backgroundColor: '#a7aba8', borderRadius: 8, opacity: 20, padding: 10, margin: 5, elevation: 2, },
   buttonClose: { borderWidth: 1, borderRadius: 8, padding: 10, margin: 5, elevation: 2, },
   containerButton: { flexDirection: "row", justifyContent: "space-between", },
