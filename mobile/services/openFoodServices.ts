@@ -13,10 +13,10 @@ export async function getProductWithBarcode(barcode:Number): Promise<ProductType
       },
     });
 
-    if (!res.ok) {
-      // If the response is not OK (e.g., 404 or 500), throw an error
-       throw new Error(`${res.status}`);
-    }
+    // if (!res.ok) {
+    //   // If the response is not OK (e.g., 404 or 500), throw an error
+    //    throw new Error(`${res.status}`);
+    // }
     return await res.json();
   } catch (error) {
     console.error("Error :", error);

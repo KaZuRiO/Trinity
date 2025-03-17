@@ -39,7 +39,9 @@ export default function Scan() {
 
     }
     // Only make the request if there's barcode data
-    fetchData();
+    if (barCodeType!=null){
+      fetchData();
+    }
   }, [barCodeData]);
 
 
@@ -154,9 +156,9 @@ export default function Scan() {
               {/* Price */}
               <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.price ? productBarcode.price : 0} €</Text>
               {/* Brand Name */}
-              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.brand.libelle ? productBarcode.brand.libelle : 'No Brand'}</Text>
+              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.brand?.libelle ? productBarcode.brand.libelle : 'No Brand'}</Text>
               {/* Brand Name */}
-              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.category.libelle ? productBarcode.category.libelle : 'Uncategories'}</Text>
+              <Text style={[styles.productPrice, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.category?.libelle ? productBarcode.category.libelle : 'Uncategories'}</Text>
               {/* Nutritional Information */}
               <Text style={[styles.productDesc, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.nutritionalInfo}</Text>
 
