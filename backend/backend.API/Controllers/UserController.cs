@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Mvc;
 using backend.API.Attributes;
+using backend.API.Utilities;
 
 namespace backend.API.Controllers
 {
@@ -18,7 +19,7 @@ namespace backend.API.Controllers
 
     [HttpGet]
     [Authorize]
-    [RequiredAccess(1)]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get()
     {
       var users = await _userService.GetAllAsync();
@@ -27,9 +28,23 @@ namespace backend.API.Controllers
 
     [HttpGet("{id}")]
     [Authorize]
-    [RequiredAccess(1)]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get(int id)
     {
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound();
+      }
+      return Ok(user);
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> GetMyInformation()
+    {
+      var id = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetById(id);
       if (user == null)
       {
