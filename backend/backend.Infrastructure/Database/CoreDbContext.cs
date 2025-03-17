@@ -9,12 +9,6 @@ namespace backend.Infrastructure.Database
     public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options)
     { }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-      modelBuilder.Entity<Brand>().Navigation(b => b.Products).AutoInclude();
-      modelBuilder.Entity<Category>().Navigation(c => c.Products).AutoInclude();
-    }
-
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
