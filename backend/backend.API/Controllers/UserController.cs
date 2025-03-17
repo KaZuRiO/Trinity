@@ -17,6 +17,43 @@ namespace backend.API.Controllers
 
     private readonly IRoleService _roleService = roleService;
 
+    [HttpGet("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> GetMyInformation()
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound();
+      }
+      return Ok(user);
+    }
+
+    [HttpPut("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> UpdateMyInformation([FromBody] UserDto userDto)
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      var role = await _roleService.GetById(userDto.RoleId);
+      if (role == null)
+      {
+        return NotFound("Role doesn't exist!");
+      }
+
+      return Ok();
+
+    }
+
+
     [HttpGet]
     [Authorize]
     [RequiredAccess(2)]
@@ -31,20 +68,6 @@ namespace backend.API.Controllers
     [RequiredAccess(2)]
     public async Task<IActionResult> Get(int id)
     {
-      var user = await _userService.GetById(id);
-      if (user == null)
-      {
-        return NotFound();
-      }
-      return Ok(user);
-    }
-
-    [HttpGet("me")]
-    [Authorize]
-    [RequiredAccess(1)]
-    public async Task<IActionResult> GetMyInformation()
-    {
-      var id = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetById(id);
       if (user == null)
       {
