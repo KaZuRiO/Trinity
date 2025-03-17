@@ -1,8 +1,11 @@
 import { useContext, createContext, type PropsWithChildren } from "react";
 import { useStorageState } from "../hooks/StorageHook";
+import axios from "axios";
+import * as SecureStore from "expo-secure-store";
+import { router } from "expo-router";
 
 const AuthContext = createContext<{
-  signIn: () => void;
+  signIn: (email: string, password: string) => void;
   signOut: () => void;
   session?: string | null;
   isLoading: boolean;
@@ -31,12 +34,35 @@ export function SessionProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider
       value={{
-        signIn: () => {
-          // Perform sign-in logic here
-          setSession("xxx");
+        signIn: async (email: string, password: string) => {
+          try {
+            const response = await axios.post(
+              "http://labcorentin.ddns.net:8888/auth/login",
+              {
+                email: email,
+                password: password,
+              }
+            );
+
+            if (response) {
+              // Remplacer par le vrai token jwt qui sera contenu dans response.data
+              const token = "ffezfezfezfezfezfzvezzvez";
+
+              await SecureStore.setItemAsync("token", token);
+              console.log("session mise");
+
+              setSession(token);
+
+              router.push("/cart");
+            }
+          } catch (error) {
+            console.error("Login error", error);
+          }
         },
-        signOut: () => {
+        signOut: async () => {
           setSession(null);
+          await SecureStore.deleteItemAsync("token");
+          router.replace("/login");
         },
         session,
         isLoading,
