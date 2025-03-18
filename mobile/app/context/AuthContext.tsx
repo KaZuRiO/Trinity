@@ -4,8 +4,6 @@ import * as SecureStore from "expo-secure-store";
 import { router } from "expo-router";
 import { api } from "@/services/baseServices";
 
-const base_url = "http://labcorentin.ddns.net:8888/";
-
 interface LoginAPI {
   token: string;
 }
@@ -21,7 +19,6 @@ const AuthContext = createContext<{
   isLoading: false,
 });
 
-// This hook can be used to access the user info.
 export function useSession() {
   const value = useContext(AuthContext);
   if (process.env.NODE_ENV !== "production") {
