@@ -47,17 +47,11 @@ namespace backend.API.Controllers
         return NotFound("User doesn't exist!");
       }
 
-      var role = await _roleService.GetById(userDto.RoleId);
-      if (role == null)
-      {
-        return NotFound("Role doesn't exist!");
-      }
-
       user.Email = userDto.Email ?? user.Email;
       user.FirstName = userDto.FirstName ?? user.FirstName;
       user.LastName = userDto.LastName ?? user.LastName;
       user.PhoneNumber = userDto.PhoneNumber ?? user.PhoneNumber;
-      user.IsActive = userDto.IsActive;
+      user.IsActive = userDto.IsActive ?? user.IsActive;
       user.Adress = userDto.Adress ?? user.Adress;
       user.Zipcode = userDto.Zipcode ?? user.Zipcode;
       user.City = userDto.City ?? user.City;
@@ -117,7 +111,7 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Post([FromBody] RegisterDto userDto)
     {
       var role = await _roleService.GetById(userDto.RoleId);
-      
+
       if (role == null)
       {
         return NotFound();
@@ -158,7 +152,7 @@ namespace backend.API.Controllers
       {
         return NotFound();
       }
-      
+
       var access = RequiredAccessAttribute.GetAccessLevel(User);
       if (user.Role.AccessLevel > access)
       {
@@ -167,7 +161,7 @@ namespace backend.API.Controllers
 
       if (userDto.RoleId != user.Role.Id)
       {
-        var role = await _roleService.GetById(userDto.RoleId);
+        var role = await _roleService.GetById(userDto.RoleId ?? -1);
         if (role == null)
         {
           return NotFound();
@@ -185,7 +179,7 @@ namespace backend.API.Controllers
       user.FirstName = userDto.FirstName ?? user.FirstName;
       user.LastName = userDto.LastName ?? user.LastName;
       user.PhoneNumber = userDto.PhoneNumber ?? user.PhoneNumber;
-      user.IsActive = userDto.IsActive;
+      user.IsActive = userDto.IsActive ?? user.IsActive;
       user.Adress = userDto.Adress ?? user.Adress;
       user.Zipcode = userDto.Zipcode ?? user.Zipcode;
       user.City = userDto.City ?? user.City;
@@ -200,7 +194,7 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Delete(int id)
     {
       await _userService.DeleteAsync(id);
-      return Ok();  
+      return Ok();
     }
   }
 }
