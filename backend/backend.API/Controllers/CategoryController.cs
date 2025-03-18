@@ -27,7 +27,7 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get(int id)
     {
-      var category = await _categoryService.GetById(id);
+      var category = await _categoryService.GetOnceAsync(c => c.Id == id, "Products");
       if (category == null)
       {
         return NotFound();
