@@ -3,6 +3,8 @@ import { useStorageState } from "../hooks/StorageHook";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { router } from "expo-router";
+import { api } from "@/services/baseServices";
+import { ProductType } from "@/constants/Types";
 
 const AuthContext = createContext<{
   signIn: (email: string, password: string) => void;
@@ -44,16 +46,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
               }
             );
 
-            if (response) {
+            if (response.data) {
               // Remplacer par le vrai token jwt qui sera contenu dans response.data
-              const token = "ffezfezfezfezfezfzvezzvez";
+              const token = response.data.token;
 
               await SecureStore.setItemAsync("token", token);
-              console.log("session mise");
 
               setSession(token);
-
-              router.push("/cart");
+              router.push("/(app)/(tabs)/(home)");
             }
           } catch (error) {
             console.error("Login error", error);
