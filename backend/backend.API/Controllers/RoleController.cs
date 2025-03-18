@@ -15,7 +15,7 @@ namespace backend.API.Controllers
 
     [HttpGet]
     [Authorize]
-    [RequiredAccess(2)]
+    [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
       var roles = await _roleService.GetAllAsync();

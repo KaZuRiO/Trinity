@@ -5,6 +5,7 @@ namespace backend.Applications.Base
   public interface IBaseService<T> where T : BaseEntity
   {
     Task<T?> GetById(int id);
+    Task<T?> GetOnceAsync(Expression<Func<T, bool>>? filter = null, string includeProperties = "");
     Task<List<T>> GetAllAsync(
         Expression<Func<T, bool>>? filter = null,
         string includeProperties = ""

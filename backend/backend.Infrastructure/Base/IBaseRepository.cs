@@ -7,6 +7,7 @@ namespace backend.Infrastructure.Base
   public interface IBaseRepository<T> where T : BaseEntity
   {
     Task<T?> GetById(int id);
+    Task<T?> GetOnceAsync(Expression<Func<T, bool>> where, string includeProperties = "");
     Task<List<T>> GetAllAsync(
         Expression<Func<T, bool>>? filter = null,
         string includeProperties = ""
