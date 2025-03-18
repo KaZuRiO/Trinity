@@ -9,7 +9,6 @@ namespace backend.Infrastructure.Database
     public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options)
     { }
 
-
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Invoice> Invoices => Set<Invoice>();

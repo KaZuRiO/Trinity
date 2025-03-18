@@ -23,7 +23,7 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
-      var products = await _productService.GetAll();
+      var products = await _productService.GetAllAsync(includeProperties: "Brand,Category,Invoices");
       return Ok(products);
     }
 
