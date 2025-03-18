@@ -1,88 +1,32 @@
 import { base_url } from '@/constants/Index';
 import { UserType } from '@/constants/Types';
+import { api } from "@/services/baseServices";
 
-//GET ALL USER
-export async function getAllUsers(): Promise<UserType[]> {
+
+export async function myInformation(): Promise<UserType | null> {
   try {
-    const res = await fetch(`${base_url}/users`, {
-      credentials: 'include',
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return await res.json();
+    return await api<UserType>("users/me");
   } catch (error) {
-    console.error("Error :", error);
+    console.error(`Error: ${error}`);
     return Promise.reject(error);
   }
 }
 
-//GET ONE USER
-export async function getUser(user_id: number): Promise<UserType> {
+export async function updateMyInformation(data: UserType): Promise<UserType | null> {
   try {
-    const res = await fetch(`${base_url}/users/${user_id}`, {
-      method: "GET",
-      credentials: 'include',
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    return await res.json();
+    return await api<UserType>("users/me", { method: "PUT", body: JSON.stringify(data) });
   } catch (error) {
-    console.error("Error :", error);
+    console.error(`Error: ${error}`);
     return Promise.reject(error);
   }
 }
 
-//ADD USER
-export async function addUser(data: object): Promise<UserType> {
+export async function deleteMyAccount(): Promise<UserType | null> {
   try {
-    const res = await fetch(`${base_url}/users/`, {
-      method: "POST",
-      credentials: 'include',
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    return await res.json();
+    return await api<UserType>("users/me", { method: "DELETE" });
   } catch (error) {
-    console.error("Error :", error);
+    console.error(`Error: ${error}`);
     return Promise.reject(error);
   }
 }
 
-//UPDATE USER
-export async function updateUser(user_id: number, data: object): Promise<UserType> {
-  try {
-    const res = await fetch(`${base_url}/users/${user_id}`, {
-      method: "PUT",
-      credentials: 'include',
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    return await res.json();
-  } catch (error) {
-    console.error("Error :", error);
-    return Promise.reject(error);
-  }
-}
-
-//DELETE USER
-export async function deleteUser(user_id: number) {
-  try {
-    const res = await fetch(`${base_url}/users/${user_id}`, {
-      method: "DELETE",
-      credentials: 'include',
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-  } catch (error) {
-    console.error("Error :", error);
-    return Promise.reject(error);
-  }
-}
