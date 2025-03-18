@@ -4,24 +4,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Link } from 'expo-router';
 import { UserType } from '@/constants/Types';
-// import { myInformation, updateMyInformation, deleteMyAccount } from '@/services/userServices';
-
-// Utilisateur en dur pour les tests
-const hardcodedUser: UserType = {
-  id: 1,
-  adress: '123 Main St',
-  city: 'Paris',
-  country: 'France',
-  zipcode: 75001,
-  firstName: 'John',
-  lastName: 'Doe',
-  isActive: true,
-  email: 'john.doe@example.com',
-  password: 'password123',
-  phoneNumber: 1234567890,
-  role: { id: 1, libelle: 'User' },
-  orders: { id: 1, product_list_id: 1, user_id: 1, valid: true }
-};
+import { myInformation, updateMyInformation } from '@/services/userServices';
 
 export default function ProfileScreen() {
   const [items, setItems] = useState<UserType[]>([]);
@@ -30,23 +13,18 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
 
   useEffect(() => {
-    // Utiliser les données en dur pour les tests
-    setItems([hardcodedUser]);
-    setEditedItem(hardcodedUser);
-
-    // Remplacer par un appel API :
-    // const fetchUserProfile = async () => {
-    //   try {
-    //     const userInfo = await myInformation();
-    //     if (userInfo) {
-    //       setItems([userInfo]);
-    //       setEditedItem(userInfo);
-    //     }
-    //   } catch (error) {
-    //     console.error('Failed to fetch user information:', error);
-    //   }
-    // };
-    // fetchUserProfile();
+    const fetchUserProfile = async () => {
+      try {
+        const userInfo = await myInformation();
+        if (userInfo) {
+          setItems([userInfo]);
+          setEditedItem(userInfo);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user information:', error);
+      }
+    };
+    fetchUserProfile();
   }, []);
 
   const handleEditToggle = () => {
@@ -56,11 +34,8 @@ export default function ProfileScreen() {
   const handleSaveItem = async () => {
     try {
       if (editedItem) {
-        // Simuler la mise à jour des informations utilisateur
-        setItems(items.map(item => (item.id === editedItem.id ? editedItem : item)));
-
-        // Remplacer par un appel API :
-        // await updateMyInformation(editedItem);
+        console.log('editedItem:', editedItem);
+        await updateMyInformation(editedItem);
       }
       setIsEditing(false);
     } catch (error) {
@@ -71,19 +46,6 @@ export default function ProfileScreen() {
   const handleCancelEdit = () => {
     setEditedItem(items[0]);
     setIsEditing(false);
-  };
-
-  const handleLogout = async () => {
-    try {
-      // Simuler la déconnexion de l'utilisateur
-      console.log('User logged out');
-
-      // Remplacer par un appel API :
-      // await deleteMyAccount();
-      // Rediriger vers la page de connexion ou effectuer d'autres actions de déconnexion
-    } catch (error) {
-      console.error('Failed to delete account:', error);
-    }
   };
 
   const renderItem = ({ item }: { item: UserType }) => (
@@ -164,8 +126,7 @@ export default function ProfileScreen() {
           ) : (
             <View style={styles.containerLogout}>
               <TouchableOpacity
-                style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
-                onPress={handleLogout}>
+                style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
                 <Link href="/login">
                   <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Logout</Text>
                 </Link>

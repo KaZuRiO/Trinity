@@ -1,7 +1,6 @@
-import { base_url } from '@/constants/Index';
-import { UserType } from '@/constants/Types';
+import { base_url } from "@/constants/Index";
+import { UserType } from "@/constants/Types";
 import { api } from "@/services/baseServices";
-
 
 export async function myInformation(): Promise<UserType | null> {
   try {
@@ -12,9 +11,15 @@ export async function myInformation(): Promise<UserType | null> {
   }
 }
 
-export async function updateMyInformation(data: UserType): Promise<UserType | null> {
+export async function updateMyInformation(
+  data: UserType
+): Promise<UserType | null> {
   try {
-    return await api<UserType>("users/me", { method: "PUT", body: JSON.stringify(data) });
+    console.log(data);
+    return await api<UserType>("users/me", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
   } catch (error) {
     console.error(`Error: ${error}`);
     return Promise.reject(error);
@@ -29,4 +34,3 @@ export async function deleteMyAccount(): Promise<UserType | null> {
     return Promise.reject(error);
   }
 }
-
