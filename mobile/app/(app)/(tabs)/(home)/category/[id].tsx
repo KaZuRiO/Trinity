@@ -2,20 +2,24 @@ import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from 'expo-router';
 import { View, Image, Text, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
-import { ProductType } from '@/constants/Types';
+import { CategoryType, ProductType } from '@/constants/Types';
 import { category } from '@/services/categoryServices';
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const colorScheme = useColorScheme();
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
-  const [products, setProducts] = useState<ProductType[]>();
+  const [selectedCategory, setSelectedCategory] = useState<CategoryType | null>();
+  const [products, setProducts] = useState<ProductType[] | null>();
 
   useEffect(() => {
     async function fetchData() {
       try {
         const responseCategory = await category(Number(id));
+        setSelectedCategory(responseCategory)
         setProducts(responseCategory?.products)
+        console.log(responseCategory)
+        console.log(products)
       }
       catch (err) {
         console.log("Erreur :", err)
@@ -36,7 +40,9 @@ export default function DetailsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <Image source={require("@/assets/images/category.jpg")} style={styles.headerImage} />
-      <ThemedText type="subtitle">Category {id}</ThemedText>
+      <ThemedText type="subtitle">Category Id: {id}</ThemedText>
+      <ThemedText type="subtitle">Name: {selectedCategory?.libelle}</ThemedText>
+
       <FlatList
         data={products}
         renderItem={({ item }) => (

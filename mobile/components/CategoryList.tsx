@@ -27,5 +27,6 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: 10,
+    height:"auto",
   },
 });

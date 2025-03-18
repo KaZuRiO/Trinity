@@ -24,7 +24,7 @@ export default function HomeScreen() {
     }
     // Only make the request if there's barcode data
     fetchData();
-  }, [categories]);
+  }, []);
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
@@ -41,7 +41,7 @@ export default function HomeScreen() {
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">All categories :</ThemedText>
-        <CategoryList categories={categories} />
+        <CategoryList categories={categories}/>
       </ThemedView>
     </ParallaxScrollView>
   );
