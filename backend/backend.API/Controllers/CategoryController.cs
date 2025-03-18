@@ -9,9 +9,10 @@ namespace backend.API.Controllers
 {
   [ApiController]
   [Route("[controller]")]
-  public class CategoriesController(ICategoryService categoryService) : ControllerBase
+  public class CategoriesController(ICategoryService categoryService, IProductService productService) : ControllerBase
   {
     private readonly ICategoryService _categoryService = categoryService;
+    private readonly IProductService _productService = productService;
 
     [HttpGet]
     [Authorize]
@@ -27,12 +28,12 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get(int id)
     {
-      var category = await _categoryService.GetOnceAsync(c => c.Id == id, "Products");
-      if (category == null)
+      var products = await _productService.GetAllAsync(p => p.Category.Id == id, "Brand,Category");
+      if (!products.Any())
       {
         return NotFound();
       }
-      return Ok(category);
+      return Ok(products);
     }
 
     [HttpPost]
