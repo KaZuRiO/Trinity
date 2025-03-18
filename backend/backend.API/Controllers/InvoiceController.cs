@@ -10,11 +10,12 @@ namespace backend.API.Controllers
 {
   [ApiController]
   [Route("[controller]")]
-  public class InvoicesController(IInvoiceService invoiceService, IProductService productService, IOrderService orderService) : ControllerBase
+  public class InvoicesController(IInvoiceService invoiceService, IProductService productService, IOrderService orderService, IUserService userService) : ControllerBase
   {
     private readonly IInvoiceService _invoiceService = invoiceService;
     private readonly IProductService _productService = productService;
     private readonly IOrderService _orderService = orderService;
+    private readonly IUserService _userService = userService;
 
     /// ==========================================================
     /// ========================== USER ==========================
@@ -54,6 +55,16 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Post([FromBody] InvoiceDto invoiceDto)
     {
+
+      var userID = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(userID);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      var canAdd = user.Role.AccessLevel > 1;
+
       var product = await _productService.GetById(invoiceDto.ProductId);
       if (product == null)
       {
@@ -64,6 +75,11 @@ namespace backend.API.Controllers
       if (order == null)
       {
         return NotFound();
+      }
+
+      if (!canAdd && order.User.Id != userID)
+      {
+        return Forbid("Order doesn't exist!");
       }
 
       var invoice = new Invoice
@@ -82,6 +98,22 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto)
     {
+      var userID = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(userID);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      var canUpdate = user.Role.AccessLevel > 1;
+      if (!canUpdate)
+      {
+        if (_invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id) == null)
+        {
+          return Forbid("Invoice doesn't exist!");
+        }
+      }
+
       var invoiceToModify = await _invoiceService.GetById(id);
       if (invoiceToModify == null)
       {
@@ -97,6 +129,22 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Delete(int id)
     {
+      var userID = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(userID);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      var canDelete = user.Role.AccessLevel > 1;
+      if (!canDelete)
+      {
+        if (_invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id) == null)
+        {
+          return Forbid("Invoice doesn't exist!");
+        }
+      }
+
       await _invoiceService.DeleteAsync(id);
       return Ok();
     }
