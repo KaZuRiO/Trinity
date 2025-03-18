@@ -1,4 +1,4 @@
-import { base_url } from '@/constants/Index';
+import { base_url } from "@/constants/Index";
 
 // AUTHENTIFICATION LOGIN
 export async function AuthLogin(credentials: {
@@ -34,7 +34,6 @@ export async function AuthLogout(): Promise<boolean> {
     return Promise.reject(error);
   }
 }
-
 
 // CHECK AUTHENTIFICATION
 export async function AuthCheck(): Promise<boolean> {

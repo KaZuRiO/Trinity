@@ -38,7 +38,7 @@ namespace backend.Controllers
         Domain = "localhost",
         Expires = DateTime.Now.AddMinutes(30)
       });
-      return Ok(token);
+      return Ok(new { token });
     }
 
     [HttpPost("login")]
@@ -57,7 +57,7 @@ namespace backend.Controllers
         Domain = "localhost",
         Expires = DateTime.Now.AddMinutes(30)
       });
-      return Ok(token);
+      return Ok(new { token });
     }
 
     [HttpPost("logout")]
