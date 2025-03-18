@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { createOrder, captureOrder } from '@/services/paypalServices';
+import { Linking } from 'react-native';
+
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
@@ -67,15 +69,18 @@ export default function CartScreen() {
     setEditingQuantityId(null);
   };
 
-  const handlechekout = async () => {
+  const handleCheckout = async () => {
     setLoading(true);
     try {
+      const totalValue = items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
+
       const orderData = {
+        intent : 'CAPTURE',
         purchase_units: [
           {
             amount: {
               currency_code: 'EUR',
-              value: items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2),
+              value: totalValue,
             },
             items: items.map(item => ({
               name: item.name,
@@ -87,37 +92,36 @@ export default function CartScreen() {
             })),
           },
         ],
+        application_context: {
+          return_url: "myapp://paypal/success",
+          cancel_url: "myapp://paypal/cancel"
+        }
       };
 
       const orderResponse = await createOrder(orderData);
-      console.log('Order created:', orderResponse);
+      console.log("Order response:", orderResponse);
 
-      if (!orderResponse.id) {
-        throw new Error('Order id missing');
+      if (!orderResponse?.id || !orderResponse?.links) {
+        throw new Error("Erreur lors de la création de la commande PayPal.");
       }
 
-      let linkApprouve = '';
+      const approvalLink = orderResponse.links.find(link => link.rel === 'approve')?.href;
 
-      orderResponse.links.forEach(link => {
-        if (link.rel === 'approve') {
-          linkApprouve = link.href;
-        }
-      });
-
-      if (linkApprouve) {
-        window.location.href = linkApprouve;
+      if (!approvalLink) {
+        throw new Error("Lien d'approbation PayPal non trouvé.");
       }
+
+      console.log("Redirection vers PayPal...");
+      Linking.openURL(approvalLink);
+
 
       const captureResponse = await captureOrder(orderResponse.id);
-      console.log('Order captured:', captureResponse);
+      console.log("Capture response:", captureResponse);
 
-      console.log("Succes");
-    }
-    catch (error) {
-      console.error('Error creating order:', error);
-      alert('Error creating order');
-    }
-    finally {
+    } catch (error) {
+      console.error("Erreur lors du paiement :", error);
+      Alert.alert("Erreur", "Impossible d'initialiser le paiement. Veuillez réessayer.");
+    } finally {
       setLoading(false);
     }
   };
@@ -173,7 +177,7 @@ export default function CartScreen() {
           <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
             <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
           </View>
-          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handlechekout()} disabled={loading}>
+          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handleCheckout()} disabled={loading}>
             <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
           </TouchableOpacity>
         </View>

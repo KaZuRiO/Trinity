@@ -79,7 +79,7 @@ namespace backend.API.Controllers
                 {
                     new PurchaseUnitRequest
                     {
-                        Amount = new AmountWithBreakdown { CurrencyCode = "USD", MValue = "100", },
+                        Amount = new AmountWithBreakdown { CurrencyCode = "EUR", MValue = "100", },
                     },
                 },
                 },
