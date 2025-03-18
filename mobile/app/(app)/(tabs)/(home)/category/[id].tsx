@@ -40,9 +40,7 @@ export default function DetailsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <Image source={require("@/assets/images/category.jpg")} style={styles.headerImage} />
-      <ThemedText type="subtitle">Category Id: {id}</ThemedText>
-      <ThemedText type="subtitle">Name: {selectedCategory?.libelle}</ThemedText>
-
+      <ThemedText type="subtitle">Name: <ThemedText type="defaultSemiBold">{selectedCategory?.libelle ? selectedCategory.libelle : 'Unnamed Category'}</ThemedText></ThemedText>
       <FlatList
         data={products}
         renderItem={({ item }) => (

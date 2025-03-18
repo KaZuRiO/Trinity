@@ -15,6 +15,7 @@ export function CategoryList({ categories }: CategoryListProps) {
           renderItem={({ item }) => <CategoryCard category={item} />}
           keyExtractor={(item) => item.id.toString()}
           scrollEnabled={false}
+
         />
       </SafeAreaView>
     </SafeAreaProvider>
@@ -28,5 +29,6 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 10,
     height:"auto",
+
   },
 });
