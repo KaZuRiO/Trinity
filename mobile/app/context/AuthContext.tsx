@@ -1,11 +1,14 @@
 import { useContext, createContext, type PropsWithChildren } from "react";
 import { useStorageState } from "../hooks/StorageHook";
-import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { router } from "expo-router";
 import { api } from "@/services/baseServices";
-import { ProductType } from "@/constants/Types";
 
+const base_url = "http://labcorentin.ddns.net:8888/";
+
+interface LoginAPI {
+  token: string;
+}
 const AuthContext = createContext<{
   signIn: (email: string, password: string) => void;
   signOut: () => void;
@@ -38,17 +41,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
       value={{
         signIn: async (email: string, password: string) => {
           try {
-            const response = await axios.post(
-              "http://labcorentin.ddns.net:8888/auth/login",
-              {
-                email: email,
-                password: password,
-              }
-            );
-
-            if (response.data) {
-              // Remplacer par le vrai token jwt qui sera contenu dans response.data
-              const token = response.data.token;
+            const data = {
+              email: email,
+              password: password,
+            };
+            const response = await api<LoginAPI>("auth/login", {
+              method: "POST",
+              body: JSON.stringify(data),
+            });
+            if (response?.token) {
+              const token = response.token;
 
               await SecureStore.setItemAsync("token", token);
 

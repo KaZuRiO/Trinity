@@ -9,7 +9,6 @@ import { CategoryList } from "@/components/CategoryList";
 import { CategoryType } from "@/constants/Types";
 import { allCategories } from "@/services/categoryServices";
 
-
 export default function HomeScreen() {
   const [categories, setAllCategories] = useState<CategoryType[] | null>(null);
   useEffect(() => {
@@ -20,9 +19,8 @@ export default function HomeScreen() {
           setAllCategories(resultAllCategories);
         }
       } catch (err: any) {
-        console.log(err)
+        console.log(err);
       }
-
     }
     // Only make the request if there's barcode data
     fetchData();
@@ -45,16 +43,6 @@ export default function HomeScreen() {
         <ThemedText type="subtitle">All categories :</ThemedText>
         <CategoryList categories={categories} />
       </ThemedView>
-      <Link href="/login">
-        <View>
-          <ThemedText type="defaultSemiBold">login</ThemedText>
-        </View>
-      </Link>
-      <Link href="/register">
-        <View>
-          <ThemedText type="defaultSemiBold">Register</ThemedText>
-        </View>
-      </Link>
     </ParallaxScrollView>
   );
 }
