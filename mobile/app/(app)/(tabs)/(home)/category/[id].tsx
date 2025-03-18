@@ -2,16 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from 'expo-router';
 import { View, Image, Text, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
-import { CategoryType } from '@/constants/Types';
 import { ProductType } from '@/constants/Types';
 import { category } from '@/services/categoryServices';
-
-const categoryMap: Record<number, string> = {
-  1: "https://patissland.fr/cdn/shop/articles/guide-ultime-pour-le-temperage-patissland_e3943985-9fd9-4a9a-b5ad-48ddd9f06c1d.png?v=1730633418",
-  2: "🥩",
-  3: "🥦",
-  4: "🍚",
-};
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
