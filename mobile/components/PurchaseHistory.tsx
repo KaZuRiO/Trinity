@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: 'bold',
     marginBottom: 20,
-    paddingTop: 20,
+    marginTop: 26,
     paddingLeft: 15,
   },
   card: {

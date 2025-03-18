@@ -52,17 +52,20 @@ export default function ProfileScreen() {
   const renderItem = ({ item }: { item: UserType }) => (
     isEditing ? (
       <>
+      <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>FirstName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.firstName : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, firstName: text } : null)}
           placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>LastName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.lastName : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, lastName: text } : null)}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>City</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.city : ''}
@@ -100,7 +103,7 @@ export default function ProfileScreen() {
                 />
               </TouchableOpacity>
             </View>
-            <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
+            
           </View>
         }
         data={displayItems}
@@ -157,16 +160,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 25,
     fontWeight: 'bold',
-    marginBottom: 20,
+    paddingBottom: 10,
     paddingTop: 5,
   },
-  profileImage: {
-    width: 75,
-    height: 75,
-    borderRadius: 50,
-    alignSelf: 'center',
-    marginBottom: 15,
-  },
+
   SetingImage: {
     width: 20,
     height: 20,
@@ -188,17 +185,18 @@ const styles = StyleSheet.create({
     margin: 8,
   },
   input: {
-    fontSize: 16,
+    borderColor: '#757d77',
+    paddingLeft: 10,
+    height: 50,
+    width: "100%",
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 5,
-    marginBottom: 10,
+    borderRadius: 5,
+    marginBottom: 5,
   },
   editIcon: {
     position: 'absolute',
-    top: 50,
-    right: 16,
+    top: 10,
+    right: 8,
   },
   editImage: {
     width: 24,
@@ -207,12 +205,13 @@ const styles = StyleSheet.create({
   containerLogout: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 16,
+    marginTop: 25,
   },
   buttonDisconnected: {
     padding: 10,
     borderRadius: 8,
     marginBottom: 30,
+    marginTop: 50,
     alignItems: 'center',
     elevation: 2,
     borderWidth: 1,
