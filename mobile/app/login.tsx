@@ -45,7 +45,7 @@ export default function Login() {
             placeholderTextColor={
               colorScheme === "dark" ? "#ffffff" : "#000000"
             }
-            style={styles.input}
+            style={[styles.input, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
             autoCapitalize="none"
           />
         </ThemedText>
@@ -64,7 +64,7 @@ export default function Login() {
               colorScheme === "dark" ? "#ffffff" : "#000000"
             }
             autoCapitalize="none"
-            style={styles.input}
+            style={[styles.input, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
           />
         </ThemedText>
       </ThemedView>

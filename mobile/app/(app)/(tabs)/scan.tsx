@@ -7,7 +7,8 @@ import Slider from '@react-native-community/slider';
 import { Link } from 'expo-router';
 import { getProductWithBarcode } from "@/services/openFoodServices";
 import { ProductType } from "@/constants/Types";
-import { addInvoice } from "@/services/invoiceServices";
+import { addProductToCart } from "@/services/invoiceServices";
+import { Cart } from "@/services/orderServices";
 
 export default function Scan() {
   const [facing, setFacing] = useState<CameraType>('back');  // Camera position (front/back)
@@ -33,7 +34,6 @@ export default function Scan() {
         // Handle error and update error state
         setError(err.message);
       }
-
     }
     // Only make the request if there's barcode data
     if (barCodeType != null) {
@@ -43,12 +43,34 @@ export default function Scan() {
 
 
   const handleAddInvoice = async (data: ProductType, quantity: number) => {
-    data.quantityInStock = quantity
-    await addInvoice(data);
-    closeModal()
+    let order = await Cart();
+    if (order != undefined || order != null) {
+      try {
+        await addProductToCart(order!.id, data.id, quantity);
+        closeModal()
+      } catch (err: any) {
+        console.log(err)
+      }
+    }
+  };
+  // Open the modal when a barcode is scanned
+  const openModal = ({ type, data }: any) => {
+    setScanned(true);
+    setModalVisible(true);
+    setBarCodeType(type);
+    setBarCodeData(data);
   };
 
+  // Close the modal
+  const closeModal = () => {
+    setScanned(false);
+    setModalVisible(false);
+  };
 
+  // Toggle camera facing (front/back)
+  function toggleCameraFacing() {
+    setFacing(current => (current === 'back' ? 'front' : 'back'));
+  }
 
   // Camera permission check
   if (!permission) {
@@ -71,25 +93,6 @@ export default function Scan() {
         </TouchableOpacity>
       </View>
     );
-  }
-
-  // Open the modal when a barcode is scanned
-  const openModal = ({ type, data }: any) => {
-    setScanned(true);
-    setModalVisible(true);
-    setBarCodeType(type);
-    setBarCodeData(data);
-  };
-
-  // Close the modal
-  const closeModal = () => {
-    setScanned(false);
-    setModalVisible(false);
-  };
-
-  // Toggle camera facing (front/back)
-  function toggleCameraFacing() {
-    setFacing(current => (current === 'back' ? 'front' : 'back'));
   }
 
   return (
