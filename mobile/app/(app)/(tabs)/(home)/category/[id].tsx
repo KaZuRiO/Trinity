@@ -18,8 +18,8 @@ export default function DetailsScreen() {
         const responseCategory = await category(Number(id));
         setSelectedCategory(responseCategory)
         setProducts(responseCategory?.products)
-        console.log(responseCategory)
-        console.log(products)
+        // console.log(responseCategory)
+        // console.log(products)
       }
       catch (err) {
         console.log("Erreur :", err)

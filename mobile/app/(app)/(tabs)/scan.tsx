@@ -27,9 +27,9 @@ export default function Scan() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const resultProductBarcode = await getProductWithBarcode(barCodeData!);
-        setError(null); // Reset any previous errors
+        const resultProductBarcode = await getProductWithBarcode(barCodeData);
         setProductBarcode(resultProductBarcode);
+        setError(null); // Reset any previous errors
       } catch (err: any) {
         // Handle error and update error state
         setError(err.message);
@@ -37,7 +37,7 @@ export default function Scan() {
       }
     }
     // Only make the request if there's barcode data
-    if (barCodeType != null) {
+    if (barCodeData != null) {
       fetchData();
     }
   }, [barCodeData]);
@@ -98,7 +98,8 @@ export default function Scan() {
 
   return (
     <View style={styles.container}>
-      {error ? (
+      
+      {error || productBarcode==null ? (
         //Modal Product not found
         <Modal
           animationType="slide"
@@ -133,7 +134,7 @@ export default function Scan() {
               {/* Picture */}
               <Image source={{ uri: productBarcode?.picture }} style={styles.image} />
               {/* Name */}
-              <Text style={[styles.productName, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.name}</Text>
+                <Text style={[styles.productName, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.name ? productBarcode.name : 'Unnamed product'}</Text>
               {/* Quantity controls View (increase/decrease) */}
               <View style={styles.quantityContainer}>
                 <TouchableOpacity onPress={() => setQuantity(prevquantity => Math.max(1, prevquantity - 1))}
