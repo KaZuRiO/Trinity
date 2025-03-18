@@ -9,6 +9,7 @@ namespace backend.Infrastructure.Base
     Task<T?> GetById(int id);
     Task<List<T>> GetAllAsync();
     Task<List<T>> GetAllAsync(Expression<Func<T, bool>> where);
+    Task<T?> GetOnceAsync(Expression<Func<T, bool>> where, string includeProperties = "");
     Task AddAsync(T entityToAdd);
     Task UpdateAsync(int id, T modifiedEntity);
     Task DeleteAsync(int id);

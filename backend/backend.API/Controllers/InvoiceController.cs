@@ -4,7 +4,7 @@ using backend.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using backend.API.Attributes;
-
+using backend.API.Utilities;
 
 namespace backend.API.Controllers
 {
@@ -16,7 +16,20 @@ namespace backend.API.Controllers
     private readonly IProductService _productService = productService;
     private readonly IOrderService _orderService = orderService;
 
+    /// ==========================================================
+    /// ========================== USER ==========================
+    /// ==========================================================
+
+    // A voir ce que l'utilateur aurait besoin
+
+
+    /// ==========================================================
+    /// ========================= ADMIN ==========================
+    /// ==========================================================
+
     [HttpGet]
+    [Authorize]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get()
     {
       var invoices = await _invoiceService.GetAllAsync();
@@ -25,7 +38,7 @@ namespace backend.API.Controllers
 
     [HttpGet("{id}")]
     [Authorize]
-    [RequiredAccess(1)]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get(int id)
     {
       var invoice = await _invoiceService.GetById(id);

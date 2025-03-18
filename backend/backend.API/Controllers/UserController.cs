@@ -17,10 +17,14 @@ namespace backend.API.Controllers
 
     private readonly IRoleService _roleService = roleService;
 
+    /// ==========================
+    /// ========== USER ==========
+    /// ==========================
+
     [HttpGet("me")]
     [Authorize]
     [RequiredAccess(1)]
-    public async Task<IActionResult> GetMyInformation()
+    public async Task<IActionResult> GetUserInformation()
     {
       var id = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetById(id);
@@ -34,7 +38,7 @@ namespace backend.API.Controllers
     [HttpPut("me")]
     [Authorize]
     [RequiredAccess(1)]
-    public async Task<IActionResult> UpdateMyInformation([FromBody] UserDto userDto)
+    public async Task<IActionResult> UpdateUserInformation([FromBody] UserDto userDto)
     {
       var id = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetById(id);
@@ -49,10 +53,41 @@ namespace backend.API.Controllers
         return NotFound("Role doesn't exist!");
       }
 
+      user.Email = userDto.Email ?? user.Email;
+      user.FirstName = userDto.FirstName ?? user.FirstName;
+      user.LastName = userDto.LastName ?? user.LastName;
+      user.PhoneNumber = userDto.PhoneNumber ?? user.PhoneNumber;
+      user.IsActive = userDto.IsActive;
+      user.Adress = userDto.Adress ?? user.Adress;
+      user.Zipcode = userDto.Zipcode ?? user.Zipcode;
+      user.City = userDto.City ?? user.City;
+      user.Country = userDto.Country ?? user.Country;
+
+      await _userService.UpdateAsync(id, user);
+
       return Ok();
 
     }
 
+    [HttpDelete("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> DeleteUserInformation()
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      await _userService.DeleteAsync(id);
+      return Ok();
+    }
+
+    /// ===========================
+    /// ========== ADMIN ==========
+    /// ===========================
 
     [HttpGet]
     [Authorize]

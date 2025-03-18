@@ -40,6 +40,30 @@ namespace backend.Infrastructure.Base
       }
     }
 
+    public async Task<TEntity?> GetOnceAsync(Expression<Func<TEntity, bool>> filter, string includeProperties = "")
+    {
+      try
+      {
+        var query = _dbContext.Set<TEntity>().AsNoTracking().AsQueryable();
+
+        if (filter != null)
+        {
+          query = query.Where(filter);
+        }
+
+
+        foreach (var includeProperty in includeProperties.Split(",", StringSplitOptions.RemoveEmptyEntries))
+        {
+          query = query.Include(includeProperty);
+        }
+
+        return await query.FirstOrDefaultAsync();
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Error when fetching entity: {ex.Message}");
+      }
+    }
 
     public async Task<List<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>> where)
     {

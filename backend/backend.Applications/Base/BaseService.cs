@@ -30,6 +30,11 @@ namespace backend.Applications.Base
       return await _repository.GetAllAsync(where);
     }
 
+    public async Task<TEntity?> GetOnceAsync(Expression<Func<TEntity, bool>>? filter = null, string includeProperties = "")
+    {
+      return await _repository.GetOnceAsync(filter, includeProperties);
+    }
+
     public async Task AddAsync(TEntity entity)
     {
       await _repository.AddAsync(entity);
