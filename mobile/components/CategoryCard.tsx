@@ -8,10 +8,7 @@ export type CategoryCard = TextProps & {
 };
 
 const categoryMap: Record<number, string> = {
-  1: "🍫",
-  2: "🥩",
-  3: "🥦",
-  4: "🍚",
+  1: "🥨",
 };
 
 export function CategoryCard({ category }: CategoryCard) {
@@ -30,7 +27,7 @@ export function CategoryCard({ category }: CategoryCard) {
           { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
         ]}
       >
-        <Text style={styles.emoji}>{categoryMap[category.id]}</Text>
+        <Text style={styles.emoji}>{categoryMap[1]}</Text>
         <View style={styles.textContainer}>
           <Text
             style={[
@@ -38,7 +35,7 @@ export function CategoryCard({ category }: CategoryCard) {
               { color: colorScheme === "dark" ? "#fff" : "#000" },
             ]}
           >
-            {category.libelle}
+            {category.libelle.split(",")[0]}
           </Text>
         </View>
       </View>
