@@ -53,6 +53,9 @@ export default function DetailsScreen() {
             <View style={styles.details}>
               <ThemedText style={styles.name}>{item.name}</ThemedText>
               <ThemedText style={styles.price}>${item.price}</ThemedText>
+              <ThemedText style={styles.itemText}>{item.brand.libelle}</ThemedText>
+              <ThemedText style={styles.itemText}>{item.category.libelle}</ThemedText>
+              <ThemedText style={styles.itemText}>{item.nutritionalInfo}</ThemedText>
             </View>
           </TouchableOpacity>
         )}
@@ -128,6 +131,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#888',
   },
+  itemText: {
+    fontSize: 12,
+  },
+
   modalContainer: {
     flex: 1,
     justifyContent: 'center',

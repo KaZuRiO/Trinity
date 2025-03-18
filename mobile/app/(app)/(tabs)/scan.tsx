@@ -20,7 +20,7 @@ export default function Scan() {
   const [zoom, setZoom] = useState(0);  // Zoom level of the camera
   const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
   const colorScheme = useColorScheme();  // Hook to manage light/dark color scheme
-  const [productBarcode, setProductBarcode] = useState<ProductType>();  // Product data fetched with the barcode
+  const [productBarcode, setProductBarcode] = useState<ProductType|null>();  // Product data fetched with the barcode
   const [error, setError] = useState<string | null>(null);
 
 
@@ -214,7 +214,6 @@ export default function Scan() {
 }
 
 // Styles for the components
-
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center' },
   message: { textAlign: 'center', paddingBottom: 10 },
