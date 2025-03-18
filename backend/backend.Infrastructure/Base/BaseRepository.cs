@@ -28,11 +28,26 @@ namespace backend.Infrastructure.Base
       }
     }
 
-    public virtual async Task<List<TEntity>> GetAllAsync()
+    public virtual async Task<List<TEntity>> GetAllAsync(
+        Expression<Func<TEntity, bool>>? filter = null,
+        string includeProperties = ""
+    )
     {
       try
       {
-        return await _dbContext.Set<TEntity>().AsNoTracking().ToListAsync();
+        var query = _dbContext.Set<TEntity>().AsNoTracking().AsQueryable();
+
+        if (filter != null)
+        {
+          query = query.Where(filter);
+        }
+
+        foreach (var includeProperty in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+          query = query.Include(includeProperty);
+        }
+
+        return await query.ToListAsync();
       }
       catch (Exception ex)
       {
@@ -40,16 +55,28 @@ namespace backend.Infrastructure.Base
       }
     }
 
-
-    public async Task<List<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>> where)
+    public async Task<TEntity?> GetOnceAsync(Expression<Func<TEntity, bool>> filter, string includeProperties = "")
     {
       try
       {
-        return await _dbContext.Set<TEntity>().AsNoTracking().Where(where).ToListAsync();
+        var query = _dbContext.Set<TEntity>().AsNoTracking().AsQueryable();
+
+        if (filter != null)
+        {
+          query = query.Where(filter);
+        }
+
+
+        foreach (var includeProperty in includeProperties.Split(",", StringSplitOptions.RemoveEmptyEntries))
+        {
+          query = query.Include(includeProperty);
+        }
+
+        return await query.FirstOrDefaultAsync();
       }
       catch (Exception ex)
       {
-        throw new Exception($"Error when fetching entities: {ex.Message}");
+        throw new Exception($"Error when fetching entity: {ex.Message}");
       }
     }
 
