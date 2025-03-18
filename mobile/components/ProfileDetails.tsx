@@ -34,8 +34,9 @@ export default function ProfileScreen() {
   const handleSaveItem = async () => {
     try {
       if (editedItem) {
-        console.log('editedItem:', editedItem);
-        await updateMyInformation(editedItem);
+        console.log('Sending editedItem to API:', editedItem);
+        const response = await updateMyInformation(editedItem);
+        console.log('Response from API:', response);
       }
       setIsEditing(false);
     } catch (error) {

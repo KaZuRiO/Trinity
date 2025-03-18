@@ -18,7 +18,13 @@ export async function api<T>(
   options.headers["Authorization"] = `Bearer ${token}`;
   let response = await fetch(`${base_url}/${url}`, options);
   console.log(response);
+
   let data = null;
-  if (response.ok) data = await response.json();
+  if (response.ok)
+    try {
+      data = await response.json();
+    } catch (error) {
+      console.log(`Convert dans la fonction api: ${error}`);
+    }
   return data;
 }

@@ -11,12 +11,9 @@ export async function myInformation(): Promise<UserType | null> {
   }
 }
 
-export async function updateMyInformation(
-  data: UserType
-): Promise<UserType | null> {
+export async function updateMyInformation(data: UserType): Promise<null> {
   try {
-    console.log(data);
-    return await api<UserType>("users/me", {
+    return await api<null>("users/me", {
       method: "PUT",
       body: JSON.stringify(data),
     });
