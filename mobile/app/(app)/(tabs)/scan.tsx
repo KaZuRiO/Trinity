@@ -33,6 +33,7 @@ export default function Scan() {
       } catch (err: any) {
         // Handle error and update error state
         setError(err.message);
+        setScanned(false);
       }
     }
     // Only make the request if there's barcode data
