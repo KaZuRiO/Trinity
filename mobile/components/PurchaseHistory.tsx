@@ -14,11 +14,6 @@ export default function PurchaseHistory() {
   const colorScheme = useColorScheme();
 
   useEffect(() => {
-    // Fetch purchase history from backend
-    // Example:
-    // fetch('/api/purchase-history')
-    //   .then(response => response.json())
-    //   .then(data => setHistory(data));
   }, []);
 
   const renderItem = ({ item }: { item: { id: string; item: string; date: string; price: number } }) => (
@@ -31,6 +26,7 @@ export default function PurchaseHistory() {
 
   return (
     <View style={styles.container}>
+      <ThemedText style={styles.title}>History</ThemedText>
       <FlatList
         data={history}
         renderItem={renderItem}
@@ -43,6 +39,13 @@ export default function PurchaseHistory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  title: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    paddingTop: 20,
+    paddingLeft: 15,
   },
   card: {
     borderRadius: 8,

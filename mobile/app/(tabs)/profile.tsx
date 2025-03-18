@@ -11,8 +11,6 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-      <ThemedText style={styles.title}>Profile</ThemedText>
-      <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[styles.button, view === 'profile' && styles.activeButton,  { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}
@@ -35,26 +33,14 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
-    paddingBottom: Platform.OS === 'ios' ? 100 : 16,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    paddingTop: 50,
-  },
-  profileImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    alignSelf: 'center',
-    marginBottom: 20,
+    padding: 10,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 10,
   },
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 20,
+    paddingTop: 40,
+    //paddingBottom: 10,
   },
   button: {
     padding: 10,

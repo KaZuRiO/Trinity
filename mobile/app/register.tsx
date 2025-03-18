@@ -17,9 +17,6 @@ export default function Register() {
   const [city, onChangeCity] = React.useState('');
   const [country, onChangeCountry] = React.useState('');
   const [zipcode, onChangeZipcode] = React.useState('');
-  // const [role, onChangeRole] = React.useState('');
-  // const [orders, onChangeOrder] = React.useState('');
-  // const [isActive, onChangeIsActive] = React.useState(false);
   const colorScheme = useColorScheme();
 
   return (
@@ -31,9 +28,11 @@ export default function Register() {
           source={require('@/assets/images/caisse.jpg')}
         />
       }>
+      {/* Title */}
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">Register</ThemedText>
       </ThemedView>
+      {/* Fistname Field*/}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Firstname</ThemedText>
         <ThemedText>
@@ -49,6 +48,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* LastName Field*/}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">LastName</ThemedText>
         <View >
@@ -64,6 +64,7 @@ export default function Register() {
           />
         </View>
       </ThemedView>
+      {/* Email Field*/}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Email</ThemedText>
         <ThemedText type="subtitle">
@@ -79,6 +80,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* Password Field*/}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Password</ThemedText>
         <ThemedText>
@@ -94,6 +96,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* PhoneNumber Field*/}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">PhoneNumber</ThemedText>
         <ThemedText>
@@ -109,6 +112,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* Adress Field */}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Adress</ThemedText>
         <ThemedText>
@@ -124,6 +128,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* City Field */}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">City</ThemedText>
         <ThemedText>
@@ -139,6 +144,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* Country Field */}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Country</ThemedText>
         <ThemedText>
@@ -154,6 +160,7 @@ export default function Register() {
           />
         </ThemedText>
       </ThemedView>
+      {/* Zipcode Field */}
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Zipcode</ThemedText>
         <ThemedText>
@@ -170,7 +177,7 @@ export default function Register() {
         </ThemedText>
       </ThemedView>
 
-      {/* Button Register */}
+      {/* Button use for register and go to login*/}
       <View style={styles.containerButton}>
         <TouchableOpacity
           style={[styles.buttonRegister, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
@@ -182,7 +189,7 @@ export default function Register() {
     </ParallaxScrollView>
   );
 }
-
+// List of Styles use in the file
 const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
