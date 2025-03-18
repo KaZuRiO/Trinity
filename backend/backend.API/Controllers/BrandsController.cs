@@ -18,7 +18,7 @@ namespace backend.API.Controllers
     [RequiredAccess(1)]
     public async Task<IActionResult> Get()
     {
-      var brands = await _brandService.GetAllAsync();
+      var brands = await _brandService.GetAllAsync(includeProperties: "Products");
       return Ok(brands);
     }
 
