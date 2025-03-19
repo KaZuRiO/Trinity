@@ -14,7 +14,7 @@ export async function OrdersHistory(): Promise<OrderType[] | null> {
 
 export async function Cart(): Promise<OrderType | null> {
   try {
-    return await api<OrderType>("categories");
+    return await api<OrderType>("orders/me/cart");
   } catch (error) {
     console.error(`Error: ${error}`);
     return Promise.reject(error);

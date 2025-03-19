@@ -2,16 +2,16 @@ import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from 'expo-router';
 import { View, Image, Text, TextInput, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
-import { BrandType, CategoryType, ProductType } from '@/constants/Types';
+import { ProductType } from '@/constants/Types';
 import { category } from '@/services/categoryServices';
-import { brand } from '@/services/brandServices';
+import { addProductToCart } from "@/services/invoiceServices";
+import { Cart } from "@/services/orderServices";
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const colorScheme = useColorScheme();
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
   const [categoryProducts, setSelectedCategory] = useState<ProductType[] | null>(null);
-  const [getBrand, setBrand] = useState<BrandType | null>();
   const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
 
   useEffect(() => {
@@ -19,24 +19,30 @@ export default function DetailsScreen() {
       try {
         const responseCategory = await category(Number(id));
         setSelectedCategory(responseCategory)
-        // console.log(responseCategory)
-        // console.log(products)
       }
       catch (err) {
         console.log("Erreur :", err)
-
       }
     }
     fetchData()
   }, [])
 
+  const handleAddToCart = async (productId: number, quantity: number) => {
+    try {
+      const orderId = await Cart()
+      if (orderId != null) {
+        await addProductToCart(orderId?.id, productId, quantity);
+      }
+    }
+    catch (err) {
+      console.log("Erreur :", err)
+    }
+
+    handleCloseModal()
+  }
+
   const handleProductPress = (product: ProductType) => {
     setSelectedProduct(product);
-  };
-  async function handleBrandPress(product: ProductType) {
-    const responseBrand = await brand(Number(product.brand.id));
-    console.log("responseBrand" + responseBrand)
-    setBrand(responseBrand)
   };
 
   const handleCloseModal = () => {
@@ -56,7 +62,7 @@ export default function DetailsScreen() {
       <FlatList
         data={categoryProducts}
         renderItem={({ item }) => (
-          <TouchableOpacity style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#141414FF' : '#fff' }]} onPress={() => { handleProductPress(item), handleBrandPress(item)}}>
+          <TouchableOpacity style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#141414FF' : '#fff' }]} onPress={() => { handleProductPress(item) }}>
             <Image source={{ uri: item.picture }} style={styles.image} />
             <View style={styles.details}>
               <ThemedText style={styles.name}>{item.name}</ThemedText>
@@ -99,9 +105,12 @@ export default function DetailsScreen() {
               <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Nutritional Info: {selectedProduct.nutritionalInfo}</ThemedText>
               <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Price: ${selectedProduct.price}</ThemedText>
               <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Category: {selectedProduct?.category?.libelle ? selectedProduct?.category?.libelle : 'Unnamed Category'}</ThemedText>
-              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Brand: {getBrand?.libelle ? getBrand?.libelle : 'No Brand'}</ThemedText>
-              <TouchableOpacity style={[styles.closeButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleCloseModal}>
-                <Text style={[styles.closeButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Close</Text>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Brand: {selectedProduct?.brand?.libelle ? selectedProduct?.brand?.libelle : 'No Brand'}</ThemedText>
+              <TouchableOpacity style={[styles.closeButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => { handleAddToCart(selectedProduct?.id, quantity) }}>
+                <Text style={[styles.addCartText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Add to cart</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.closeButton, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff', borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]} onPress={handleCloseModal}>
+                <Text style={[styles.closeButtonText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Close</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -190,9 +199,16 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     alignItems: 'center',
+    width: 'auto',
     marginTop: 16,
+    borderWidth: 1,
   },
   closeButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  addCartText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#fff',
