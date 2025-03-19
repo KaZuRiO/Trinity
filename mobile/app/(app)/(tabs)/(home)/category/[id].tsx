@@ -1,23 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { useLocalSearchParams } from 'expo-router';
-import { View, Image, Text, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
+import { View, Image, Text, TextInput, StyleSheet, Modal, TouchableOpacity, useColorScheme, FlatList } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
-import { CategoryType, ProductType } from '@/constants/Types';
+import { BrandType, CategoryType, ProductType } from '@/constants/Types';
 import { category } from '@/services/categoryServices';
+import { brand } from '@/services/brandServices';
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const colorScheme = useColorScheme();
   const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType | null>();
-  const [products, setProducts] = useState<ProductType[] | null>();
+  const [categoryProducts, setSelectedCategory] = useState<ProductType[] | null>(null);
+  const [getBrand, setBrand] = useState<BrandType | null>();
+  const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
 
   useEffect(() => {
     async function fetchData() {
       try {
         const responseCategory = await category(Number(id));
         setSelectedCategory(responseCategory)
-        setProducts(responseCategory?.products)
         // console.log(responseCategory)
         // console.log(products)
       }
@@ -32,6 +33,11 @@ export default function DetailsScreen() {
   const handleProductPress = (product: ProductType) => {
     setSelectedProduct(product);
   };
+  async function handleBrandPress(product: ProductType) {
+    const responseBrand = await brand(Number(product.brand.id));
+    console.log("responseBrand" + responseBrand)
+    setBrand(responseBrand)
+  };
 
   const handleCloseModal = () => {
     setSelectedProduct(null);
@@ -40,18 +46,21 @@ export default function DetailsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <Image source={require("@/assets/images/category.jpg")} style={styles.headerImage} />
-      <ThemedText type="subtitle">Name: <ThemedText type="defaultSemiBold">{selectedCategory?.libelle ? selectedCategory.libelle : 'Unnamed Category'}</ThemedText></ThemedText>
+      {categoryProducts && categoryProducts.length > 0 ? (
+        <ThemedText type="subtitle">
+          Name: <ThemedText type="subtitle">{categoryProducts[0].category.libelle}</ThemedText>
+        </ThemedText>
+      ) : (
+        <Text>Unnamed Category</Text>
+      )}
       <FlatList
-        data={products}
+        data={categoryProducts}
         renderItem={({ item }) => (
-          <TouchableOpacity style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#141414FF' : '#fff' }]} onPress={() => handleProductPress(item)}>
+          <TouchableOpacity style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#141414FF' : '#fff' }]} onPress={() => { handleProductPress(item), handleBrandPress(item)}}>
             <Image source={{ uri: item.picture }} style={styles.image} />
             <View style={styles.details}>
               <ThemedText style={styles.name}>{item.name}</ThemedText>
               <ThemedText style={styles.price}>${item.price}</ThemedText>
-              <ThemedText style={styles.itemText}>{item.brand.libelle}</ThemedText>
-              <ThemedText style={styles.itemText}>{item.category.libelle}</ThemedText>
-              <ThemedText style={styles.itemText}>{item.nutritionalInfo}</ThemedText>
             </View>
           </TouchableOpacity>
         )}
@@ -68,10 +77,29 @@ export default function DetailsScreen() {
             <View style={[styles.modalContent, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
               <Image source={{ uri: selectedProduct.picture }} style={styles.imageInPopUp} />
               <ThemedText style={[styles.modalTitleText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{selectedProduct.name}</ThemedText>
+              {/* Quantity controls View (increase/decrease) */}
+              <View style={styles.quantityContainer}>
+                <TouchableOpacity onPress={() => setQuantity(prevquantity => Math.max(1, prevquantity - 1))}
+                  style={[styles.decreaseButton, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff', borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>-</Text>
+                </TouchableOpacity>
+                <TextInput
+                  editable
+                  keyboardType='number-pad'
+                  value={String(quantity)}
+                  onChange={(e) => setQuantity(parseInt(e.nativeEvent.text, 10) || 1)}
+                  placeholderTextColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+                  style={[styles.inputquantity, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
+                />
+                <TouchableOpacity onPress={() => setQuantity(quantity + 1)}
+                  style={[styles.increaseButton, { backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff', borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
+                  <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>+</Text>
+                </TouchableOpacity>
+              </View>
               <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Nutritional Info: {selectedProduct.nutritionalInfo}</ThemedText>
               <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Price: ${selectedProduct.price}</ThemedText>
-              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Category: {selectedProduct.category.libelle}</ThemedText>
-              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Brand: {selectedProduct.brand.libelle}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Category: {selectedProduct?.category?.libelle ? selectedProduct?.category?.libelle : 'Unnamed Category'}</ThemedText>
+              <ThemedText style={[styles.modalText, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Brand: {getBrand?.libelle ? getBrand?.libelle : 'No Brand'}</ThemedText>
               <TouchableOpacity style={[styles.closeButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={handleCloseModal}>
                 <Text style={[styles.closeButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Close</Text>
               </TouchableOpacity>
@@ -169,4 +197,45 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
   },
+  quantityContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12
+  },
+  quantityText: {
+    fontWeight: 'bold',
+    textAlign: 'center',
+    padding: 10,
+    width: 50
+  },
+  decreaseButton: {
+    borderRadius: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    margin: 5,
+    elevation: 2,
+    width: 35,
+    height: 35,
+  },
+  increaseButton: {
+    borderRadius: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    margin: 5,
+    elevation: 2,
+    width: 35,
+    height: 35,
+  },
+  inputquantity: {
+    fontWeight: 'bold',
+    textAlign: 'center',
+    padding: 10,
+    width: 'auto'
+  },
+  textStyle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
 });
