@@ -1,5 +1,4 @@
-import { base_url } from '@/constants/Index';
-import { CategoryType } from '@/constants/Types';
+import { CategoryType, ProductType } from '@/constants/Types';
 import { api } from "@/services/baseServices";
 
 export async function allCategories(): Promise<CategoryType[] | null> {
@@ -11,9 +10,9 @@ export async function allCategories(): Promise<CategoryType[] | null> {
   }
 }
 
-export async function category(id: number): Promise<CategoryType | null> {
+export async function category(id: number): Promise<ProductType[] | null> {
   try {
-    return await api<CategoryType>(`categories/${id}`);
+    return await api<ProductType[]>(`categories/${id}`);
   } catch (error) {
     console.error(`Error: ${error}`);
     return Promise.reject(error);
