@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, Text, TouchableOpacity, Image } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { useRouter } from 'expo-router';
 
 const mockPurchaseHistory = [
   { id: '1', item: 'Item 1', date: '2023-01-01', price: 110 },
@@ -10,10 +9,13 @@ const mockPurchaseHistory = [
   { id: '3', item: 'Item 3', date: '2023-03-01', price: 810 },
 ];
 
-export default function PurchaseHistory() {
+interface PurchaseHistoryProps {
+  setView: React.Dispatch<React.SetStateAction<'profile' | 'history'>>;
+}
+
+export default function PurchaseHistory({ setView }: PurchaseHistoryProps) {
   const [history, setHistory] = useState(mockPurchaseHistory);
   const colorScheme = useColorScheme();
-  const router = useRouter();
 
   useEffect(() => {
     // Fetch purchase history from backend
@@ -31,9 +33,9 @@ export default function PurchaseHistory() {
     <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <View style={styles.header}>
         <ThemedText style={styles.title}>History</ThemedText>
-        <TouchableOpacity onPress={() => router.push('/profile')} style={styles.profileIcon}>
+        <TouchableOpacity onPress={() => setView('profile')} style={styles.profileIcon}>
           <Image
-            source={require('@/assets/images/crayonIconBlanc.png')}
+            source={colorScheme === 'dark' ? require('@/assets/images/FlecheCercleBlanc.png') : require('@/assets/images/FlecheCercleNoir.png')}
             style={styles.profileImage}
           />
         </TouchableOpacity>

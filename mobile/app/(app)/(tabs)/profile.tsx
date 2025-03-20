@@ -99,18 +99,20 @@ export default function ProfileScreen() {
             <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
               <View style={styles.header}>
                 <ThemedText style={styles.title}>Profile</ThemedText>
-                <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
-                  <Image
-                    source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
-                    style={styles.SetingImage}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setView('history')} style={styles.historyIcon}>
-                  <Image
-                    source={require('@/assets/images/crayonIconBlanc.png')}
-                    style={styles.historyImage}
-                  />
-                </TouchableOpacity>
+                <View style={styles.iconsContainer}>
+                  <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
+                    <Image
+                      source={colorScheme === 'dark' ? require('@/assets/images/crayonIconBlanc.png') : require('@/assets/images/crayonIcon.png')}
+                      style={styles.SetingImage}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setView('history')} style={styles.historyIcon}>
+                    <Image
+                      source={colorScheme === 'dark' ? require('@/assets/images/FlecheCercleBlanc.png') : require('@/assets/images/FlecheCercleNoir.png')}
+                      style={styles.historyImage}
+                    />
+                  </TouchableOpacity>
+                </View>
               </View>
               <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
             </View>
@@ -145,7 +147,7 @@ export default function ProfileScreen() {
           }
         />
       ) : (
-        <PurchaseHistory />
+        <PurchaseHistory setView={setView} />
       )}
     </KeyboardAvoidingView>
   );
@@ -161,21 +163,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop : 50,
+    paddingTop: 50,
   },
   title: {
     fontSize: 25,
     fontWeight: 'bold',
     paddingBottom: 10,
   },
+  iconsContainer: {
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+  },
   SetingImage: {
     width: 20,
     height: 20,
   },
   historyIcon: {
-    position: 'absolute',
-    top: 10,
-    right: 8,
+    marginTop: 10,
   },
   historyImage: {
     width: 24,
@@ -207,9 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   editIcon: {
-    position: 'absolute',
-    top: 10,
-    right: 8,
+    marginBottom: 10,
   },
   containerLogout: {
     flexDirection: 'row',
