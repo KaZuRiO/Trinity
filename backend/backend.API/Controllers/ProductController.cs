@@ -121,7 +121,7 @@ namespace backend.API.Controllers
 
     [HttpGet("/code/{barcode}")]
     [Authorize]
-    [RequiredAccess(2)]
+    [RequiredAccess(1)]
     public async Task<IActionResult> SaveProductByBarcode(string barcode)
     {
       var openFoodProduct = await _openFood.GetProductInfo(barcode);
@@ -162,7 +162,7 @@ namespace backend.API.Controllers
 
     [HttpGet("/search/{name}")]
     [Authorize]
-    [RequiredAccess(2)]
+    [RequiredAccess(1)]
     public async Task<IActionResult> SaveProductByName(string name)
     {
       var openFoodProduct = await _openFood.GetByName(name);

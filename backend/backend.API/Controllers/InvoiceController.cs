@@ -57,7 +57,7 @@ namespace backend.API.Controllers
     {
 
       var userID = UserTools.GetUserLoggedId(User);
-      var user = await _userService.GetById(userID);
+      var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
       if (user == null)
       {
         return NotFound("User doesn't exist!");
@@ -99,7 +99,7 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto)
     {
       var userID = UserTools.GetUserLoggedId(User);
-      var user = await _userService.GetById(userID);
+      var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
       if (user == null)
       {
         return NotFound("User doesn't exist!");
@@ -130,7 +130,7 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Delete(int id)
     {
       var userID = UserTools.GetUserLoggedId(User);
-      var user = await _userService.GetById(userID);
+      var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
       if (user == null)
       {
         return NotFound("User doesn't exist!");
