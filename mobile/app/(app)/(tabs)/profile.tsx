@@ -15,19 +15,20 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
 
   useEffect(() => {
-    const fetchUserProfile = async () => {
-      try {
-        const userInfo = await myInformation();
-        if (userInfo) {
-          setItems([userInfo]);
-          setEditedItem(userInfo);
-        }
-      } catch (error) {
-        console.error('Failed to fetch user information:', error);
-      }
-    };
     fetchUserProfile();
   }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      const userInfo = await myInformation();
+      if (userInfo) {
+        setItems([userInfo]);
+        setEditedItem(userInfo);
+      }
+    } catch (error) {
+      console.error('Failed to fetch user information:', error);
+    }
+  };
 
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
@@ -39,6 +40,7 @@ export default function ProfileScreen() {
         console.log('Sending editedItem to API:', editedItem);
         const response = await updateMyInformation(editedItem);
         console.log('Response from API:', response);
+        await fetchUserProfile();
       }
       setIsEditing(false);
     } catch (error) {
@@ -195,6 +197,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 25,
     fontWeight: 'bold',
+    paddingTop: 10,
     paddingBottom: 10,
   },
   iconsContainer: {
