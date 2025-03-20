@@ -67,18 +67,53 @@ export default function ProfileScreen() {
           value={editedItem ? editedItem.lastName : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, lastName: text } : null)}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Adress</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem ? editedItem.adress : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, adress: text } : null)}
+        />
         <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>City</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.city : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, city: text } : null)}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Country</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem ? editedItem.country : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, country: text } : null)}
+        />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Zipcode</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem && editedItem.zipcode !== null ? editedItem.zipcode.toString() : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, zipcode: parseInt(text) } : null)}
+        />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Mail</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem ? editedItem.email : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, email: text } : null)}
+        />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>PhoneNumber</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem && editedItem.phoneNumber !== null ? editedItem.phoneNumber.toString() : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, phoneNumber: parseInt(text) } : null)}
+        />
       </>
     ) : (
       <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
         <ThemedText style={styles.itemName}>Firstname: {item.firstName}</ThemedText>
         <ThemedText style={styles.itemName}>Lastname: {item.lastName}</ThemedText>
+        <ThemedText style={styles.itemName}>Adress: {item.adress}</ThemedText>
         <ThemedText style={styles.itemName}>City: {item.city}</ThemedText>
+        <ThemedText style={styles.itemName}>Country: {item.country}</ThemedText>
+        <ThemedText style={styles.itemName}>Zipcode: {item.zipcode}</ThemedText>
+        <ThemedText style={styles.itemName}>Mail: {item.email}</ThemedText>
+        <ThemedText style={styles.itemName}>PhoneNumber: {item.phoneNumber}</ThemedText>
       </View>
     )
   );
@@ -246,6 +281,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     marginBottom: 10,
     paddingTop: 25,
+    paddingBottom: 150,
   },
   buttonSave: {
     borderRadius: 8,
