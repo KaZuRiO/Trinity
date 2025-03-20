@@ -85,12 +85,6 @@ export default function ProfileScreen() {
           value={editedItem ? editedItem.country : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, country: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Zipcode</Text>
-        <TextInput
-          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={editedItem && editedItem.zipcode !== null ? editedItem.zipcode.toString() : ''}
-          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, zipcode: parseInt(text) } : null)}
-        />
         <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Mail</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
@@ -101,8 +95,7 @@ export default function ProfileScreen() {
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem && editedItem.phoneNumber !== null ? editedItem.phoneNumber.toString() : ''}
-          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, phoneNumber: parseInt(text) } : null)}
-        />
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, phoneNumber: text } : null)}        />
       </>
     ) : (
       <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
@@ -111,7 +104,6 @@ export default function ProfileScreen() {
         <ThemedText style={styles.itemName}>Adress: {item.adress}</ThemedText>
         <ThemedText style={styles.itemName}>City: {item.city}</ThemedText>
         <ThemedText style={styles.itemName}>Country: {item.country}</ThemedText>
-        <ThemedText style={styles.itemName}>Zipcode: {item.zipcode}</ThemedText>
         <ThemedText style={styles.itemName}>Mail: {item.email}</ThemedText>
         <ThemedText style={styles.itemName}>PhoneNumber: {item.phoneNumber}</ThemedText>
       </View>
