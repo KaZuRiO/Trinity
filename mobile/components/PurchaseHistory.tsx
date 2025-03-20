@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, Text } from 'react-native';
+import { View, StyleSheet, FlatList, Text, TouchableOpacity, Image } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useRouter } from 'expo-router';
 
 const mockPurchaseHistory = [
   { id: '1', item: 'Item 1', date: '2023-01-01', price: 110 },
@@ -12,8 +13,10 @@ const mockPurchaseHistory = [
 export default function PurchaseHistory() {
   const [history, setHistory] = useState(mockPurchaseHistory);
   const colorScheme = useColorScheme();
+  const router = useRouter();
 
   useEffect(() => {
+    // Fetch purchase history from backend
   }, []);
 
   const renderItem = ({ item }: { item: { id: string; item: string; date: string; price: number } }) => (
@@ -25,8 +28,16 @@ export default function PurchaseHistory() {
   );
 
   return (
-    <View style={styles.container}>
-      <ThemedText style={styles.title}>History</ThemedText>
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+      <View style={styles.header}>
+        <ThemedText style={styles.title}>History</ThemedText>
+        <TouchableOpacity onPress={() => router.push('/profile')} style={styles.profileIcon}>
+          <Image
+            source={require('@/assets/images/crayonIconBlanc.png')}
+            style={styles.profileImage}
+          />
+        </TouchableOpacity>
+      </View>
       <FlatList
         data={history}
         renderItem={renderItem}
@@ -39,13 +50,27 @@ export default function PurchaseHistory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: 50,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   title: {
     fontSize: 25,
     fontWeight: 'bold',
-    marginBottom: 20,
-    marginTop: 26,
-    paddingLeft: 15,
+  },
+  profileIcon: {
+    position: 'absolute',
+    top: 10,
+    right: 8,
+  },
+  profileImage: {
+    width: 24,
+    height: 24,
   },
   card: {
     borderRadius: 8,
