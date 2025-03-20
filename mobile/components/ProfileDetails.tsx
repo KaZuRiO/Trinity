@@ -1,26 +1,47 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, Image, TextInput, Platform, KeyboardAvoidingView, FlatList } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, Image, TextInput, Platform, KeyboardAvoidingView, FlatList, Alert } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Link } from 'expo-router';
-
-const UserProfile = [
-  { id: '1', firstname: 'Fujin', name: 'Windbreaker', age: 23, sex: 'Homme', city: 'Paris' },
-];
+import { UserType } from '@/constants/Types';
+import { myInformation, updateMyInformation } from '@/services/userServices';
 
 export default function ProfileScreen() {
-  const [items, setItems] = useState(UserProfile);
+  const [items, setItems] = useState<UserType[]>([]);
   const [isEditing, setIsEditing] = useState(false);
-  const [editedItem, setEditedItem] = useState(UserProfile[0]);
+  const [editedItem, setEditedItem] = useState<UserType | null>(null);
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const userInfo = await myInformation();
+        if (userInfo) {
+          setItems([userInfo]);
+          setEditedItem(userInfo);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user information:', error);
+      }
+    };
+    fetchUserProfile();
+  }, []);
 
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
   };
 
-  const handleSaveItem = () => {
-    setItems(items.map(item => (item.id === editedItem.id ? editedItem : item)));
-    setIsEditing(false);
+  const handleSaveItem = async () => {
+    try {
+      if (editedItem) {
+        console.log('Sending editedItem to API:', editedItem);
+        const response = await updateMyInformation(editedItem);
+        console.log('Response from API:', response);
+      }
+      setIsEditing(false);
+    } catch (error) {
+      console.error('Failed to update user information:', error);
+    }
   };
 
   const handleCancelEdit = () => {
@@ -28,47 +49,42 @@ export default function ProfileScreen() {
     setIsEditing(false);
   };
 
-  const renderItem = ({ item }: { item: { id: string; firstname: string; name: string; age: number; sex: string; city: string } }) => (
+  const renderItem = ({ item }: { item: UserType }) => (
     isEditing ? (
       <>
+      <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>FirstName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={editedItem.firstname}
-          onChangeText={text => setEditedItem({ ...editedItem, firstname: text })}
+          value={editedItem ? editedItem.firstName : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, firstName: text } : null)}
           placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>LastName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={editedItem.name}
-          onChangeText={text => setEditedItem({ ...editedItem, name: text })}
+          value={editedItem ? editedItem.lastName : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, lastName: text } : null)}
         />
+        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>City</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={String(editedItem.age)}
-          onChangeText={text => setEditedItem({ ...editedItem, age: Number(text) })}
-          keyboardType="numeric"
-        />
-        <TextInput
-          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={editedItem.sex}
-          onChangeText={text => setEditedItem({ ...editedItem, sex: text })}
-        />
-        <TextInput
-          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
-          value={editedItem.city}
-          onChangeText={text => setEditedItem({ ...editedItem, city: text })}
+          value={editedItem ? editedItem.city : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, city: text } : null)}
         />
       </>
     ) : (
       <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-        <ThemedText style={styles.itemName}>Firstname: {item.firstname}</ThemedText>
-        <ThemedText style={styles.itemName}>Lastname: {item.name}</ThemedText>
-        <ThemedText style={styles.itemName}>Age: {item.age}</ThemedText>
-        <ThemedText style={styles.itemName}>Sex: {item.sex}</ThemedText>
+        <ThemedText style={styles.itemName}>Firstname: {item.firstName}</ThemedText>
+        <ThemedText style={styles.itemName}>Lastname: {item.lastName}</ThemedText>
         <ThemedText style={styles.itemName}>City: {item.city}</ThemedText>
       </View>
     )
   );
+
+  const displayItems: UserType[] = items.map(item => ({
+    ...item,
+    lastNamename: item.lastName,
+  }));
 
   return (
     <KeyboardAvoidingView
@@ -78,6 +94,7 @@ export default function ProfileScreen() {
       <FlatList
         ListHeaderComponent={
           <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+            <View style={styles.header}>
               <ThemedText style={styles.title}>Profile</ThemedText>
               <TouchableOpacity onPress={handleEditToggle} style={styles.editIcon}>
                 <Image
@@ -85,12 +102,13 @@ export default function ProfileScreen() {
                   style={styles.SetingImage}
                 />
               </TouchableOpacity>
-            <Image source={require('@/assets/images/image1.png')} style={styles.profileImage} />
+            </View>
+            
           </View>
         }
-        data={items}
+        data={displayItems}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item.id.toString()}
         ListFooterComponent={
           isEditing ? (
             <View style={styles.containerSaveCancel}>
@@ -112,8 +130,7 @@ export default function ProfileScreen() {
           ) : (
             <View style={styles.containerLogout}>
               <TouchableOpacity
-                style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}
-                onPress={handleSaveItem}>
+                style={[styles.buttonDisconnected, { backgroundColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }, { borderColor: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>
                 <Link href="/login">
                   <Text style={[styles.textStyle, { color: colorScheme === 'dark' ? '#000000' : '#ffffff' }]}>Logout</Text>
                 </Link>
@@ -135,19 +152,18 @@ const styles = StyleSheet.create({
   scrollViewContent: {
     flexGrow: 5,
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   title: {
     fontSize: 25,
     fontWeight: 'bold',
-    marginBottom: 20,
+    paddingBottom: 10,
     paddingTop: 5,
   },
-  profileImage: {
-    width: 75,
-    height: 75,
-    borderRadius: 50,
-    alignSelf: 'center',
-    marginBottom: 15,
-  },
+
   SetingImage: {
     width: 20,
     height: 20,
@@ -169,17 +185,18 @@ const styles = StyleSheet.create({
     margin: 8,
   },
   input: {
-    fontSize: 16,
+    borderColor: '#757d77',
+    paddingLeft: 10,
+    height: 50,
+    width: "100%",
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 5,
-    marginBottom: 10,
+    borderRadius: 5,
+    marginBottom: 5,
   },
   editIcon: {
     position: 'absolute',
-    top: 50,
-    right: 16,
+    top: 10,
+    right: 8,
   },
   editImage: {
     width: 24,
@@ -188,12 +205,13 @@ const styles = StyleSheet.create({
   containerLogout: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 16,
+    marginTop: 25,
   },
   buttonDisconnected: {
     padding: 10,
     borderRadius: 8,
     marginBottom: 30,
+    marginTop: 50,
     alignItems: 'center',
     elevation: 2,
     borderWidth: 1,
