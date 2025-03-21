@@ -15,7 +15,7 @@ export type UserType = {
   adress : string,
 	city : string,
 	country : string,
-	zipcode : number,
+	zipcode : string,
 	firstName : string,
 	lastName : string,
 	isActive : boolean,

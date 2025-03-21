@@ -56,48 +56,56 @@ export default function ProfileScreen() {
   const renderItem = ({ item }: { item: UserType }) => (
     isEditing ? (
       <>
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>FirstName</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>FirstName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.firstName : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, firstName: text } : null)}
           placeholderTextColor={colorScheme === 'dark' ? '#888' : '#ccc'}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>LastName</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>LastName</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.lastName : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, lastName: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Adress</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Adress</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.adress : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, adress: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>City</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>City</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.city : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, city: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Country</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Zipcode</Text>
+        <TextInput
+          style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
+          value={editedItem ? editedItem.zipcode.toString() : ''}
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, zipcode: text } : null)}
+          keyboardType='number-pad'
+        />
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Country</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.country : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, country: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>Mail</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Mail</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem ? editedItem.email : ''}
           onChangeText={text => setEditedItem(editedItem ? { ...editedItem, email: text } : null)}
         />
-        <Text style={{ color: colorScheme === 'dark' ? '#fff' : '#000' }}>PhoneNumber</Text>
+        <Text style={[styles.textField, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>PhoneNumber</Text>
         <TextInput
           style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
           value={editedItem && editedItem.phoneNumber !== null ? editedItem.phoneNumber.toString() : ''}
-          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, phoneNumber: text } : null)}        />
+          onChangeText={text => setEditedItem(editedItem ? { ...editedItem, phoneNumber: text } : null)}
+          keyboardType='number-pad' />
       </>
     ) : (
       <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
@@ -105,6 +113,7 @@ export default function ProfileScreen() {
         <ThemedText style={styles.itemName}>Lastname: {item.lastName}</ThemedText>
         <ThemedText style={styles.itemName}>Adress: {item.adress}</ThemedText>
         <ThemedText style={styles.itemName}>City: {item.city}</ThemedText>
+        <ThemedText style={styles.itemName}>Zipcode: {item.zipcode}</ThemedText>
         <ThemedText style={styles.itemName}>Country: {item.country}</ThemedText>
         <ThemedText style={styles.itemName}>Mail: {item.email}</ThemedText>
         <ThemedText style={styles.itemName}>PhoneNumber: {item.phoneNumber}</ThemedText>
@@ -188,6 +197,9 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: Platform.OS === 'ios' ? 100 : 16,
   },
+  textField:{
+    marginLeft:20
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -234,8 +246,8 @@ const styles = StyleSheet.create({
   input: {
     borderColor: '#757d77',
     paddingLeft: 10,
+    marginHorizontal:20,
     height: 50,
-    width: "100%",
     borderWidth: 1,
     borderRadius: 5,
     marginBottom: 5,
@@ -272,7 +284,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   containerSaveCancel: {
-    flexDirection: 'row', 
+    flexDirection: 'row',
     justifyContent: 'space-around',
     marginBottom: 10,
     paddingTop: 25,
