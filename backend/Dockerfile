@@ -12,11 +12,11 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["backend.sln", "."]
-COPY ["backend.API/backend.API.csproj", "backend.API/."]
-COPY ["backend.Applications/backend.Applications.csproj", "backend.Applications/."]
-COPY ["backend.Domain/backend.Domain.csproj", "backend.Domain/."]
-COPY ["backend.Infrastructure/backend.Infrastructure.csproj", "backend.Infrastructure/."]
+COPY ["backend.sln", "backend.sln"]
+COPY ["backend.API/backend.API.csproj", "backend.API/backend.API.csproj"]
+COPY ["backend.Applications/backend.Applications.csproj", "backend.Applications/backend.Applications.csproj"]
+COPY ["backend.Domain/backend.Domain.csproj", "backend.Domain/backend.Domain.csproj"]
+COPY ["backend.Infrastructure/backend.Infrastructure.csproj", "backend.Infrastructure/backend.Infrastructure.csproj"]
 RUN dotnet restore "./backend.sln"
 COPY . .
 WORKDIR "/src/."
