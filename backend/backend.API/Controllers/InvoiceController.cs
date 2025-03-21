@@ -82,15 +82,28 @@ namespace backend.API.Controllers
         return Forbid("Order doesn't exist!");
       }
 
-      var invoice = new Invoice
+      // Check if invoices exists
+      var invoice = await _invoiceService.GetOnceAsync(i => i.Product.Id == invoiceDto.ProductId && i.Order.Id == invoiceDto.OrderId);
+      if (invoice == null)
       {
-        Product = product,
-        Quantity = invoiceDto.Quantity,
-        Order = order
-      };
 
-      await _invoiceService.AddAsync(invoice);
-      return CreatedAtAction(nameof(Get), new { id = invoice.Id }, invoice);
+        invoice = new Invoice
+        {
+          Product = product,
+          Quantity = invoiceDto.Quantity,
+          Order = order
+        };
+        await _invoiceService.AddAsync(invoice);
+        return CreatedAtAction(nameof(Get), new { id = invoice.Id }, invoice);
+
+      }
+      else
+      {
+        invoice.Quantity += invoiceDto.Quantity;
+        await _invoiceService.UpdateAsync(invoice.Id, invoice);
+        return Ok(invoice);
+      }
+
     }
 
     [HttpPut("{id}")]
