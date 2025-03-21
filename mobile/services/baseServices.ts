@@ -17,7 +17,6 @@ export async function api<T>(
   const token = SecureStore.getItem("token");
   options.headers["Authorization"] = `Bearer ${token}`;
   let response = await fetch(`${base_url}/${url}`, options);
-  console.log(response);
 
   let data = null;
   if (response.ok)
