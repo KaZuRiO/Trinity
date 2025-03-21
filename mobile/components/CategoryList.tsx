@@ -14,7 +14,7 @@ export function CategoryList({ categories }: CategoryListProps) {
           data={categories}
           renderItem={({ item }) => <CategoryCard category={item} />}
           keyExtractor={(item) => item.id.toString()}
-          scrollEnabled={true}
+          scrollEnabled={false}
           ItemSeparatorComponent={() => <View style={{ height: 15 }} />}
         />
       </SafeAreaView>
