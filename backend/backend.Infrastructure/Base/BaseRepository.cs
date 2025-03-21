@@ -16,11 +16,18 @@ namespace backend.Infrastructure.Base
       _dbContext = context;
     }
 
-    public async Task<TEntity?> GetById(int id)
+    public async Task<TEntity?> GetById(int id, string includeProperties = "")
     {
       try
       {
-        return await _dbContext.Set<TEntity>().FindAsync(id);
+        var query = _dbContext.Set<TEntity>().AsQueryable();
+
+        foreach (var includeProperty in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+          query = query.Include(includeProperty);
+        }
+
+        return await query.FirstOrDefaultAsync(e => e.Id == id);
       }
       catch (Exception ex)
       {

@@ -57,7 +57,7 @@ namespace backend.API.Controllers
     {
 
       var userID = UserTools.GetUserLoggedId(User);
-      var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
+      var user = await _userService.GetById(userID, "Role");
       if (user == null)
       {
         return NotFound("User doesn't exist!");
@@ -71,7 +71,7 @@ namespace backend.API.Controllers
         return NotFound();
       }
 
-      var order = await _orderService.GetById(invoiceDto.OrderId);
+      var order = await _orderService.GetById(invoiceDto.OrderId, "User");
       if (order == null)
       {
         return NotFound();

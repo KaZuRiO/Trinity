@@ -15,9 +15,9 @@ namespace backend.Applications.Base
       _repository = repository;
     }
 
-    public async Task<TEntity?> GetById(int id)
+    public async Task<TEntity?> GetById(int id, string includeProperties = "")
     {
-      return await _repository.GetById(id);
+      return await _repository.GetById(id, includeProperties);
     }
 
     public async Task<List<TEntity>> GetAllAsync(
