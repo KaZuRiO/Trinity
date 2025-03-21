@@ -1,115 +1,36 @@
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  Alert,
-  TextInput,
-  Platform,
-  KeyboardAvoidingView,
-} from "react-native";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { createOrder, captureOrder } from '@/services/paypalServices';
+import { Linking } from 'react-native';
+import { WebView } from 'react-native-webview';
 
 const cartItems = [
-  {
-    id: "1",
-    name: "Item 1",
-    price: 110,
-    quantity: 1,
-    image: require("@/assets/images/image1.png"),
-  },
-  {
-    id: "2",
-    name: "Item 2",
-    price: 290,
-    quantity: 1,
-    image: require("@/assets/images/image2.png"),
-  },
-  {
-    id: "3",
-    name: "Item 3",
-    price: 810,
-    quantity: 1,
-    image: require("@/assets/images/image3.png"),
-  },
-  {
-    id: "4",
-    name: "Item 1",
-    price: 110,
-    quantity: 1,
-    image: require("@/assets/images/image1.png"),
-  },
-  {
-    id: "5",
-    name: "Item 2",
-    price: 290,
-    quantity: 1,
-    image: require("@/assets/images/image2.png"),
-  },
-  {
-    id: "6",
-    name: "Item 3",
-    price: 810,
-    quantity: 1,
-    image: require("@/assets/images/image3.png"),
-  },
-  {
-    id: "7",
-    name: "Item 1",
-    price: 110,
-    quantity: 1,
-    image: require("@/assets/images/image1.png"),
-  },
-  {
-    id: "8",
-    name: "Item 2",
-    price: 290,
-    quantity: 1,
-    image: require("@/assets/images/image2.png"),
-  },
-  {
-    id: "9",
-    name: "Item 3",
-    price: 810,
-    quantity: 1,
-    image: require("@/assets/images/image3.png"),
-  },
-  {
-    id: "10",
-    name: "Item 1",
-    price: 110,
-    quantity: 1,
-    image: require("@/assets/images/image1.png"),
-  },
-  {
-    id: "11",
-    name: "Item 2",
-    price: 290,
-    quantity: 1,
-    image: require("@/assets/images/image2.png"),
-  },
-  {
-    id: "12",
-    name: "Item 3",
-    price: 810,
-    quantity: 1,
-    image: require("@/assets/images/image3.png"),
-  },
+  { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '2', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '3', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '4', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '5', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '6', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '7', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '8', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '9', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
+  { id: '10', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
+  { id: '11', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
+  { id: '12', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
 ];
 
 export default function CartScreen() {
   const [items, setItems] = useState(cartItems);
-  const [editingQuantityId, setEditingQuantityId] = useState<string | null>(
-    null
-  );
-  const [quantityInput, setQuantityInput] = useState<string>("");
+  const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
+  const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
+  const [loading, setLoading] = useState(false);
+  const [webViewUri, setWebViewUri] = useState<string | null>(null);
 
   const handleRemoveItem = (id: string) => {
-    setItems(items.filter((item) => item.id !== id));
+    console.log(`Remove item with id: ${id}`);
+    setItems(items.filter(item => item.id !== id));
   };
 
   const confirmRemoveItem = (id: string) => {
@@ -119,12 +40,12 @@ export default function CartScreen() {
       [
         {
           text: "Cancel",
-          style: "cancel",
+          style: "cancel"
         },
         {
           text: "Yes",
-          onPress: () => handleRemoveItem(id),
-        },
+          onPress: () => handleRemoveItem(id)
+        }
       ]
     );
   };
@@ -132,17 +53,11 @@ export default function CartScreen() {
   const handleQuantityChange = (id: string, quantity: string) => {
     const quantityNumber = parseInt(quantity, 10);
     if (isNaN(quantityNumber)) {
-      setItems(
-        items.map((item) => (item.id === id ? { ...item, quantity: 0 } : item))
-      );
+      setItems(items.map(item => item.id === id ? { ...item, quantity: 0 } : item));
     } else if (quantityNumber === 0) {
       confirmRemoveItem(id);
     } else {
-      setItems(
-        items.map((item) =>
-          item.id === id ? { ...item, quantity: quantityNumber } : item
-        )
-      );
+      setItems(items.map(item => item.id === id ? { ...item, quantity: quantityNumber } : item));
     }
   };
 
@@ -155,40 +70,83 @@ export default function CartScreen() {
     setEditingQuantityId(null);
   };
 
-  const renderItem = ({
-    item,
-  }: {
-    item: {
-      id: string;
-      name: string;
-      price: number;
-      quantity: number;
-      image: any;
-    };
-  }) => (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
-      ]}
-    >
+  const handleCheckout = async () => {
+    setLoading(true);
+    try {
+      const totalValue = items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
+
+      const orderData = {
+        intent: 'CAPTURE',
+        purchase_units: [
+          {
+            amount: {
+              currency_code: 'EUR',
+              value: totalValue,
+            },
+            items: items.map(item => ({
+              name: item.name,
+              unit_amount: {
+                currency_code: 'EUR',
+                value: item.price.toFixed(2),
+              },
+              quantity: item.quantity,
+            })),
+          },
+        ],
+        application_context: {
+          return_url: "myapp://paypal/success",
+          cancel_url: "myapp://paypal/cancel"
+        }
+      };
+
+      const orderResponse = await createOrder(orderData);
+      console.log("Order response:", orderResponse);
+
+      if (!orderResponse?.id || !orderResponse?.links) {
+        throw new Error("Erreur lors de la création de la commande PayPal.");
+      }
+
+      const approvalLink = orderResponse.links.find(link => link.rel === 'approve')?.href;
+
+      if (!approvalLink) {
+        throw new Error("Lien d'approbation PayPal non trouvé.");
+      }
+
+      console.log("Redirection vers PayPal...");
+      Linking.openURL(approvalLink);
+
+
+      const captureResponse = await captureOrder(orderResponse.id);
+      console.log("Capture response:", captureResponse);
+
+    } catch (error) {
+      console.error("Erreur lors du paiement :", error);
+      Alert.alert("Erreur", "Impossible d'initialiser le paiement. Veuillez réessayer.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleWebViewNavigationStateChange = (navState: any) => {
+    console.log("onNavigationStateChange", navState);
+    if (navState.url.startsWith("myapp://paypal/success")) {
+      console.log("Paiement réussi !");
+      setWebViewUri(null);
+    } else if (navState.url.startsWith("myapp://paypal/cancel")) {
+      console.log("Paiement annulé.");
+      setWebViewUri(null);
+    }
+  };
+
+  const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
+    <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
       <Image source={item.image} style={styles.itemImage} />
       <View style={styles.itemDetails}>
-        <Text
-          style={[
-            styles.itemName,
-            { color: colorScheme === "dark" ? "#fff" : "#000" },
-          ]}
-        >
-          {item.name}
-        </Text>
+        <Text style={[styles.itemName, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.name}</Text>
         <View style={styles.quantityContainer}>
           {editingQuantityId === item.id ? (
             <TextInput
-              style={[
-                styles.input,
-                { color: colorScheme === "dark" ? "#fff" : "#000" },
-              ]}
+              style={[styles.input, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}
               value={quantityInput}
               onChangeText={handleQuantityInputChange}
               onBlur={() => handleQuantityInputBlur(item.id)}
@@ -196,138 +154,83 @@ export default function CartScreen() {
               autoFocus
             />
           ) : (
-            <TouchableOpacity
-              onPress={() => {
-                setEditingQuantityId(item.id);
-                setQuantityInput(String(item.quantity));
-              }}
-            >
-              <Text
-                style={[
-                  styles.itemQuantity,
-                  { color: colorScheme === "dark" ? "#fff" : "#000" },
-                ]}
-              >
-                Quantity: {item.quantity}
-              </Text>
+            <TouchableOpacity onPress={() => {
+              setEditingQuantityId(item.id);
+              setQuantityInput(String(item.quantity));
+            }}>
+              <Text style={[styles.itemQuantity, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Quantity: {item.quantity}</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
-      <Text
-        style={[
-          styles.itemPrice,
-          { color: colorScheme === "dark" ? "#fff" : "#000" },
-        ]}
-      >
-        ${item.price}
-      </Text>
-      <TouchableOpacity
-        onPress={() => confirmRemoveItem(item.id)}
-        style={styles.removeButton}
-      >
+      <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>${item.price}</Text>
+      <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
         <Text style={styles.removeButtonText}>✕</Text>
       </TouchableOpacity>
     </View>
   );
 
-  const total = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1 }}
     >
-      <View
-        style={[
-          styles.container,
-          { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
-        ]}
-      >
-        <Text
-          style={[
-            styles.title,
-            { color: colorScheme === "dark" ? "#fff" : "#000" },
-          ]}
-        >
-          Cart
-        </Text>
+      <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+        <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
         <FlatList
           data={items}
           renderItem={renderItem}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           contentContainerStyle={{ paddingBottom: 200 }}
         />
-        <View
-          style={[
-            styles.footer,
-            { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
-          ]}
-        >
-          <View
-            style={[
-              styles.totalContainer,
-              { backgroundColor: colorScheme === "dark" ? "#fff" : "#000" },
-            ]}
-          >
-            <Text
-              style={[
-                styles.totalText,
-                { color: colorScheme === "dark" ? "#000" : "#fff" },
-              ]}
-            >
-              Total: ${total}
-            </Text>
+        <View style={[styles.footer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+          <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
+            <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
           </View>
-          <TouchableOpacity
-            style={[
-              styles.checkoutButton,
-              { backgroundColor: colorScheme === "dark" ? "#fff" : "#000" },
-            ]}
-            onPress={() => alert("Proceed to Checkout")}
-          >
-            <Text
-              style={[
-                styles.checkoutButtonText,
-                { color: colorScheme === "dark" ? "#000" : "#fff" },
-              ]}
-            >
-              Checkout
-            </Text>
+          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handleCheckout()} disabled={loading}>
+            <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
           </TouchableOpacity>
+          {webViewUri &&
+            <WebView
+              source={{ uri: webViewUri }}
+              onNavigationStateChange={(handleWebViewNavigationStateChange) => {
+                console.log("onNavigationStateChange", handleWebViewNavigationStateChange);
+              }}
+            />
+          }
         </View>
       </View>
     </KeyboardAvoidingView>
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#f8f8f8",
+    backgroundColor: '#f8f8f8',
   },
   title: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginBottom: 60,
     paddingTop: 50,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     borderRadius: 8,
     padding: 16,
     marginBottom: 20,
-    shadowColor: "#000",
+    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   itemImage: {
     width: 50,
@@ -340,26 +243,26 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   quantityContainer: {
     height: 40, // Fixed height to prevent resizing
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   itemQuantity: {
     fontSize: 14, // Reduced font size
-    color: "#888",
+    color: '#888',
   },
   itemPrice: {
     fontSize: 16,
-    color: "#888",
-    textAlign: "right",
+    color: '#888',
+    textAlign: 'right',
     flex: 1,
   },
   input: {
     fontSize: 12,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: '#ccc',
     borderRadius: 8,
     padding: 4,
     marginBottom: 15,
@@ -369,21 +272,21 @@ const styles = StyleSheet.create({
   },
   removeButtonText: {
     fontSize: 18,
-    color: "red",
+    color: 'red',
   },
   footer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     padding: 16,
-    backgroundColor: "#FFF",
+    backgroundColor: '#FFF',
   },
   totalContainer: {
     padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     borderRadius: 8,
-    shadowColor: "#000",
+    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
@@ -392,23 +295,23 @@ const styles = StyleSheet.create({
   },
   totalText: {
     fontSize: 20,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   checkoutButton: {
-    backgroundColor: "#fcba03",
+    backgroundColor: '#fcba03',
     padding: 16,
     borderRadius: 8,
-    alignItems: "center",
-    shadowColor: "#000",
+    alignItems: 'center',
+    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
-    marginBottom: Platform.OS === "ios" ? 100 : 16,
+    marginBottom: Platform.OS === 'ios' ? 100 : 16,
   },
   checkoutButtonText: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#fff",
+    fontWeight: 'bold',
+    color: '#fff',
   },
 });

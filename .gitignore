@@ -4,3 +4,4 @@ shell.nix
 bin
 obj
 settings.json
+/letsencrypt

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextI
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { createOrder, captureOrder } from '@/services/paypalServices';
 import { Linking } from 'react-native';
-
+import { WebView } from 'react-native-webview';
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
@@ -26,6 +26,7 @@ export default function CartScreen() {
   const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
   const [loading, setLoading] = useState(false);
+  const [webViewUri, setWebViewUri] = useState<string | null>(null);
 
   const handleRemoveItem = (id: string) => {
     console.log(`Remove item with id: ${id}`);
@@ -75,7 +76,7 @@ export default function CartScreen() {
       const totalValue = items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
 
       const orderData = {
-        intent : 'CAPTURE',
+        intent: 'CAPTURE',
         purchase_units: [
           {
             amount: {
@@ -180,6 +181,14 @@ export default function CartScreen() {
           <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handleCheckout()} disabled={loading}>
             <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
           </TouchableOpacity>
+          {webViewUri &&
+            <WebView
+              source={{ uri: webViewUri }}
+              onNavigationStateChange={(handleWebViewNavigationStateChange) => {
+                console.log("onNavigationStateChange", handleWebViewNavigationStateChange);
+              }}
+            />
+            }
         </View>
       </View>
     </KeyboardAvoidingView>

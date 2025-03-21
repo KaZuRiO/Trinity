@@ -112,6 +112,12 @@ namespace backend.API.Controllers
 
             return result;
         }
+
+        [HttpPost("success")]
+        public IActionResult Success()
+        {
+            return Ok(new { message = "Payment successful." });
+        }
     }
 
 }
