@@ -1,7 +1,7 @@
 import { CardData, CreateOrderResponse } from "@/constants/Types";
 
-const API_URL = 'http://labcorentin.ddns.net:8888';
-
+//const API_URL = 'http://labcorentin.ddns.net:8888';
+const API_URL = 'http://192.168.1.97:8888';
 export const createOrder = async (data: CardData): Promise<CreateOrderResponse> => {
   try {
     const response = await fetch(`${API_URL}/checkout/orders`, {

@@ -95,11 +95,11 @@ export default function CartScreen() {
           },
         ],
         application_context: {
-          return_url: `${base_url}/success`,
+          return_url: `http://192.168.1.97:8888/checkout/success`,
           cancel_url: `${base_url}/cancel`,
         }
       };
-
+      console.log(orderData);
       const createPaymentData = await createOrder(orderData);
       console.log("createPaymentResponse", createPaymentData);
 
@@ -122,18 +122,20 @@ export default function CartScreen() {
 
   };
 
-  const handleWebViewNavigationStateChange = (navState: any) => {
+  const handleNavigationChange = (navState: any) => {
     console.log("onNavigationStateChange", navState);
-    console.log("Current URL:", navState.url);
 
-    if (navState.url.startsWith(`${base_url}/success`)) {
+    // Vérifie si l'URL indique un succès ou une annulation
+    if (navState.url.includes(`${base_url}/success`)) {
       console.log("Paiement réussi !");
       setWebViewUri(null);
     } else if (navState.url.startsWith(`${base_url}/cancel`)) {
       console.log("Paiement annulé.");
       setWebViewUri(null);
     }
-  };
+  }
+
+
 
 
   const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
@@ -170,49 +172,36 @@ export default function CartScreen() {
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1 }}
-    >
-      <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-        <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
-        <FlatList
-          data={items}
-          renderItem={renderItem}
-          keyExtractor={item => item.id}
-          contentContainerStyle={{ paddingBottom: 200 }}
-        />
-        <View style={[styles.footer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-          <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
-            <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
-          </View>
-          <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handleCheckout()} disabled={loading}>
-            <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
-          </TouchableOpacity>
-          {webViewUri &&
-            <WebView
-              source={{ uri: webViewUri }}
-              onNavigationStateChange={(navState) => {
-                console.log("onNavigationStateChange", navState);
+  return webViewUri == null ? (
 
-                // Vérifie si l'URL indique un succès ou une annulation
-                if (navState.url.startsWith(`${base_url}/success`)) {
-                  console.log("Paiement réussi !");
-                  setWebViewUri(null);
-                } else if (navState.url.startsWith(`${base_url}/cancel`)) {
-                  console.log("Paiement annulé.");
-                  setWebViewUri(null);
-                }
-              }}
-              startInLoadingState
-              javaScriptEnabled
-              domStorageEnabled
-            />
-          }
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+      <Text style={[styles.title, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Cart</Text>
+      <FlatList
+        data={items}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        contentContainerStyle={{ paddingBottom: 200 }}
+      />
+      <View style={[styles.footer, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+        <View style={[styles.totalContainer, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]}>
+          <Text style={[styles.totalText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Total: ${total}</Text>
         </View>
+        <TouchableOpacity style={[styles.checkoutButton, { backgroundColor: colorScheme === 'dark' ? '#fff' : '#000' }]} onPress={() => handleCheckout()} disabled={loading}>
+          <Text style={[styles.checkoutButtonText, { color: colorScheme === 'dark' ? '#000' : '#fff' }]}>Checkout</Text>
+        </TouchableOpacity>
+
       </View>
-    </KeyboardAvoidingView>
+    </View>
+  ) : (
+
+
+    <View style={[styles.container]} >
+      <WebView
+        source={{ uri: webViewUri }}
+        onNavigationStateChange={handleNavigationChange}
+      />
+    </View>
+
   );
 }
 
