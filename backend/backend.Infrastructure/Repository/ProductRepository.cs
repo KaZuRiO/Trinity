@@ -11,7 +11,6 @@ namespace backend.Infrastructure.Repository
   {
     List<EfficientElementDto> MostEfficientProducts(int number);
     List<EfficientElementDto> WorstEfficientProducts(int number);
-    Task<List<Product>> GetAll();
   }
 
   public class ProductRepository : BaseRepository<Product, CoreDbContext>, IProductRepository
@@ -54,15 +53,6 @@ namespace backend.Infrastructure.Repository
         })
                 .Take(number)
                 .AsQueryable();
-    }
-
-    public async Task<List<Product>> GetAll()
-    {
-      return await _dbContext.Products
-          .AsNoTracking()
-          .Include(p => p.Brand)
-          .Include(p => p.Category)
-          .ToListAsync();
     }
 
   }

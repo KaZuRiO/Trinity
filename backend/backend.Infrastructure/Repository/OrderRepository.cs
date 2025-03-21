@@ -12,6 +12,7 @@ namespace backend.Infrastructure.Repository
     public OrderRepository(CoreDbContext context) : base(context)
     {
     }
+
   }
 }
 

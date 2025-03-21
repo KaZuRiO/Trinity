@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Mvc;
 using backend.API.Attributes;
+using backend.API.Utilities;
 
 namespace backend.API.Controllers
 {
@@ -16,9 +17,75 @@ namespace backend.API.Controllers
 
     private readonly IRoleService _roleService = roleService;
 
-    [HttpGet]
+    /// ==========================
+    /// ========== USER ==========
+    /// ==========================
+
+    [HttpGet("me")]
     [Authorize]
     [RequiredAccess(1)]
+    public async Task<IActionResult> GetUserInformation()
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound();
+      }
+      return Ok(user);
+    }
+
+    [HttpPut("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> UpdateUserInformation([FromBody] UserDto userDto)
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      user.Email = userDto.Email ?? user.Email;
+      user.FirstName = userDto.FirstName ?? user.FirstName;
+      user.LastName = userDto.LastName ?? user.LastName;
+      user.PhoneNumber = userDto.PhoneNumber ?? user.PhoneNumber;
+      user.IsActive = userDto.IsActive ?? user.IsActive;
+      user.Adress = userDto.Adress ?? user.Adress;
+      user.Zipcode = userDto.Zipcode ?? user.Zipcode;
+      user.City = userDto.City ?? user.City;
+      user.Country = userDto.Country ?? user.Country;
+
+      await _userService.UpdateAsync(id, user);
+
+      return Ok();
+
+    }
+
+    [HttpDelete("me")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> DeleteUserInformation()
+    {
+      var id = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(id);
+      if (user == null)
+      {
+        return NotFound("User doesn't exist!");
+      }
+
+      await _userService.DeleteAsync(id);
+      return Ok();
+    }
+
+    /// ===========================
+    /// ========== ADMIN ==========
+    /// ===========================
+
+    [HttpGet]
+    [Authorize]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get()
     {
       var users = await _userService.GetAllAsync();
@@ -27,7 +94,7 @@ namespace backend.API.Controllers
 
     [HttpGet("{id}")]
     [Authorize]
-    [RequiredAccess(1)]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Get(int id)
     {
       var user = await _userService.GetById(id);
@@ -44,10 +111,12 @@ namespace backend.API.Controllers
     public async Task<IActionResult> Post([FromBody] RegisterDto userDto)
     {
       var role = await _roleService.GetById(userDto.RoleId);
+
       if (role == null)
       {
         return NotFound();
       }
+
 
       if (role.AccessLevel > RequiredAccessAttribute.GetAccessLevel(User))
       {
@@ -92,7 +161,7 @@ namespace backend.API.Controllers
 
       if (userDto.RoleId != user.Role.Id)
       {
-        var role = await _roleService.GetById(userDto.RoleId);
+        var role = await _roleService.GetById(userDto.RoleId ?? -1);
         if (role == null)
         {
           return NotFound();
@@ -110,7 +179,7 @@ namespace backend.API.Controllers
       user.FirstName = userDto.FirstName ?? user.FirstName;
       user.LastName = userDto.LastName ?? user.LastName;
       user.PhoneNumber = userDto.PhoneNumber ?? user.PhoneNumber;
-      user.IsActive = userDto.IsActive;
+      user.IsActive = userDto.IsActive ?? user.IsActive;
       user.Adress = userDto.Adress ?? user.Adress;
       user.Zipcode = userDto.Zipcode ?? user.Zipcode;
       user.City = userDto.City ?? user.City;

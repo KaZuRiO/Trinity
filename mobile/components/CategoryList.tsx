@@ -3,11 +3,10 @@ import { CategoryType } from "@/constants/Types";
 import { CategoryCard } from "./CategoryCard";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 
-export type ThemedTextProps = TextProps & {
-  categories: CategoryType[];
-};
-
-export function CategoryList({ categories }: ThemedTextProps) {
+interface CategoryListProps {
+  categories: CategoryType[] | null;
+}
+export function CategoryList({ categories }: CategoryListProps) {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
@@ -16,6 +15,7 @@ export function CategoryList({ categories }: ThemedTextProps) {
           renderItem={({ item }) => <CategoryCard category={item} />}
           keyExtractor={(item) => item.id.toString()}
           scrollEnabled={false}
+
         />
       </SafeAreaView>
     </SafeAreaProvider>
@@ -28,5 +28,7 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: 10,
+    height:"auto",
+
   },
 });

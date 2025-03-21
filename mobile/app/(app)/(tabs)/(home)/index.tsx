@@ -1,36 +1,30 @@
+import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { Link, useNavigation } from "expo-router";
-
+import { Link } from "expo-router";
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { CategoryList } from "@/components/CategoryList";
-
-const categories = [
-  {
-    id: 1,
-    libelle: "Chocolat",
-    products: [],
-  },
-  {
-    id: 2,
-    libelle: "Viande",
-    products: [],
-  },
-  {
-    id: 3,
-    libelle: "Epicerie",
-    products: [],
-  },
-  {
-    id: 4,
-    libelle: "Légumes",
-    products: [],
-  },
-];
+import { CategoryType } from "@/constants/Types";
+import { allCategories } from "@/services/categoryServices";
 
 export default function HomeScreen() {
+  const [categories, setAllCategories] = useState<CategoryType[] | null>(null);
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const resultAllCategories = await allCategories();
+        if (resultAllCategories != null) {
+          setAllCategories(resultAllCategories);
+        }
+      } catch (err: any) {
+        console.log(err);
+      }
+    }
+    // Only make the request if there's barcode data
+    fetchData();
+  }, []);
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
@@ -47,18 +41,8 @@ export default function HomeScreen() {
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">All categories :</ThemedText>
-        <CategoryList categories={categories} />
+        <CategoryList categories={categories}/>
       </ThemedView>
-      <Link href="/login">
-        <View>
-          <ThemedText type="defaultSemiBold">login</ThemedText>
-        </View>
-      </Link>
-      <Link href="/register">
-        <View>
-          <ThemedText type="defaultSemiBold">Register</ThemedText>
-        </View>
-      </Link>
     </ParallaxScrollView>
   );
 }

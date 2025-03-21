@@ -1,5 +1,5 @@
 import { Text, Image, type TextProps, StyleSheet, View } from "react-native";
-import { CategoryType, ProductType } from "@/constants/Types";
+import { CategoryType } from "@/constants/Types";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Link } from "expo-router";
 
@@ -8,10 +8,7 @@ export type CategoryCard = TextProps & {
 };
 
 const categoryMap: Record<number, string> = {
-  1: "🍫",
-  2: "🥩",
-  3: "🥦",
-  4: "🍚",
+  1: "🥨",
 };
 
 export function CategoryCard({ category }: CategoryCard) {
@@ -30,7 +27,9 @@ export function CategoryCard({ category }: CategoryCard) {
           { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
         ]}
       >
-        <Text style={styles.emoji}>{categoryMap[category.id]}</Text>
+        <View style={styles.emojiContainer}>
+          <Text style={styles.emoji}>{categoryMap[1]}</Text>
+        </View>
         <View style={styles.textContainer}>
           <Text
             style={[
@@ -38,7 +37,7 @@ export function CategoryCard({ category }: CategoryCard) {
               { color: colorScheme === "dark" ? "#fff" : "#000" },
             ]}
           >
-            {category.libelle}
+            {category?.libelle.split(",")[0] ? category.libelle.split(",")[0] : 'Unnamed Category'}
           </Text>
         </View>
       </View>
@@ -53,13 +52,13 @@ const styles = StyleSheet.create({
     marginBottom: 13,
   },
   card: {
-    flex: 1,
     flexDirection: "row",
     justifyContent: "flex-start",
     alignItems: "center",
     borderRadius: 8,
     width: "100%",
     overflow: "hidden",
+    padding: 10,
   },
   shadowProp: {
     shadowColor: "#171717",
@@ -67,18 +66,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 3,
   },
-  pic: {
-    width: 100,
-    height: "100%",
-    objectFit: "contain",
+  emojiContainer: {
+    justifyContent: "center",
+    alignItems: "center",
     padding: 10,
-    borderRadius: 10,
-  },
-  textContainer: {
-    padding: 25,
   },
   emoji: {
     fontSize: 35,
-    padding: 20,
+  },
+  textContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 15,
   },
 });

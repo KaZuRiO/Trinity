@@ -15,19 +15,22 @@ namespace backend.Applications.Base
       _repository = repository;
     }
 
-    public async Task<TEntity?> GetById(int id)
+    public async Task<TEntity?> GetById(int id, string includeProperties = "")
     {
-      return await _repository.GetById(id);
+      return await _repository.GetById(id, includeProperties);
     }
 
-    public async Task<List<TEntity>> GetAllAsync()
+    public async Task<List<TEntity>> GetAllAsync(
+      Expression<Func<TEntity, bool>>? filter = null,
+      string includeProperties = ""
+        )
     {
-      return await _repository.GetAllAsync();
+      return await _repository.GetAllAsync(filter, includeProperties);
     }
 
-    public async Task<List<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>> where)
+    public async Task<TEntity?> GetOnceAsync(Expression<Func<TEntity, bool>>? filter = null, string includeProperties = "")
     {
-      return await _repository.GetAllAsync(where);
+      return await _repository.GetOnceAsync(filter, includeProperties);
     }
 
     public async Task AddAsync(TEntity entity)

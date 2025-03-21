@@ -14,7 +14,7 @@ namespace backend.API.Controllers
 
     [HttpGet]
     [Authorize]
-    [RequiredAccess(1)]
+    [RequiredAccess(2)]
     public async Task<IActionResult> Index([FromQuery] string kpi)
     {
       switch (kpi)
