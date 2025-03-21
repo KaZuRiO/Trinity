@@ -4,6 +4,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { createOrder, captureOrder } from '@/services/paypalServices';
 import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { base_url } from "@/constants/Index";
 
 const cartItems = [
   { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
@@ -94,49 +95,46 @@ export default function CartScreen() {
           },
         ],
         application_context: {
-          return_url: "myapp://paypal/success",
-          cancel_url: "myapp://paypal/cancel"
+          return_url: `${base_url}/success`,
+          cancel_url: `${base_url}/cancel`,
         }
       };
 
-      const orderResponse = await createOrder(orderData);
-      console.log("Order response:", orderResponse);
+      const createPaymentData = await createOrder(orderData);
+      console.log("createPaymentResponse", createPaymentData);
 
-      if (!orderResponse?.id || !orderResponse?.links) {
-        throw new Error("Erreur lors de la création de la commande PayPal.");
+      if (createPaymentData) {
+        const approvalUrl = createPaymentData.links?.find(link => link.rel === 'approve')?.href;
+        console.log("approvalUrl", approvalUrl);
+        if (approvalUrl) {
+          console.log("Setting WebView URI:", approvalUrl);
+          setWebViewUri(approvalUrl);
+        }
+        else {
+          console.error("Approval URL not found in createPaymentData");
+        }
       }
-
-      const approvalLink = orderResponse.links.find(link => link.rel === 'approve')?.href;
-
-      if (!approvalLink) {
-        throw new Error("Lien d'approbation PayPal non trouvé.");
-      }
-
-      console.log("Redirection vers PayPal...");
-      Linking.openURL(approvalLink);
-
-
-      const captureResponse = await captureOrder(orderResponse.id);
-      console.log("Capture response:", captureResponse);
-
     } catch (error) {
-      console.error("Erreur lors du paiement :", error);
-      Alert.alert("Erreur", "Impossible d'initialiser le paiement. Veuillez réessayer.");
+      console.error("Error during checkout:", error);
     } finally {
       setLoading(false);
     }
+
   };
 
   const handleWebViewNavigationStateChange = (navState: any) => {
     console.log("onNavigationStateChange", navState);
-    if (navState.url.startsWith("myapp://paypal/success")) {
+    console.log("Current URL:", navState.url);
+
+    if (navState.url.startsWith(`${base_url}/success`)) {
       console.log("Paiement réussi !");
       setWebViewUri(null);
-    } else if (navState.url.startsWith("myapp://paypal/cancel")) {
+    } else if (navState.url.startsWith(`${base_url}/cancel`)) {
       console.log("Paiement annulé.");
       setWebViewUri(null);
     }
   };
+
 
   const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
     <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
@@ -195,9 +193,21 @@ export default function CartScreen() {
           {webViewUri &&
             <WebView
               source={{ uri: webViewUri }}
-              onNavigationStateChange={(handleWebViewNavigationStateChange) => {
-                console.log("onNavigationStateChange", handleWebViewNavigationStateChange);
+              onNavigationStateChange={(navState) => {
+                console.log("onNavigationStateChange", navState);
+
+                // Vérifie si l'URL indique un succès ou une annulation
+                if (navState.url.startsWith(`${base_url}/success`)) {
+                  console.log("Paiement réussi !");
+                  setWebViewUri(null);
+                } else if (navState.url.startsWith(`${base_url}/cancel`)) {
+                  console.log("Paiement annulé.");
+                  setWebViewUri(null);
+                }
               }}
+              startInLoadingState
+              javaScriptEnabled
+              domStorageEnabled
             />
           }
         </View>
