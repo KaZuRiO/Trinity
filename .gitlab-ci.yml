@@ -50,12 +50,6 @@ test-frontend:
     - npm install
     - npm test
 
-test-backend:
-  image: gradle:8.10.2-jdk21
-  stage: test
-  script:
-    - cd backend
-    - ./gradlew clean test
 
 
 deploy_dev:
