@@ -21,7 +21,7 @@ export type UserType = {
 	isActive : boolean,
 	email : string,
 	password : string,
-	phoneNumber : number,
+	phoneNumber : string,
 	role : RoleType,
   orders : OrderType
 }
