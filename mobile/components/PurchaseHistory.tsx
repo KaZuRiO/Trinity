@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, Text } from 'react-native';
+import { View, StyleSheet, FlatList, Text, TouchableOpacity, Image } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
@@ -9,11 +9,16 @@ const mockPurchaseHistory = [
   { id: '3', item: 'Item 3', date: '2023-03-01', price: 810 },
 ];
 
-export default function PurchaseHistory() {
+interface PurchaseHistoryProps {
+  setView: React.Dispatch<React.SetStateAction<'profile' | 'history'>>;
+}
+
+export default function PurchaseHistory({ setView }: PurchaseHistoryProps) {
   const [history, setHistory] = useState(mockPurchaseHistory);
   const colorScheme = useColorScheme();
 
   useEffect(() => {
+    // Fetch purchase history from backend
   }, []);
 
   const renderItem = ({ item }: { item: { id: string; item: string; date: string; price: number } }) => (
@@ -25,8 +30,16 @@ export default function PurchaseHistory() {
   );
 
   return (
-    <View style={styles.container}>
-      <ThemedText style={styles.title}>History</ThemedText>
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
+      <View style={styles.header}>
+        <ThemedText style={styles.title}>History</ThemedText>
+        <TouchableOpacity onPress={() => setView('profile')} style={styles.profileIcon}>
+          <Image
+            source={colorScheme === 'dark' ? require('@/assets/images/FlecheCercleBlanc.png') : require('@/assets/images/FlecheCercleNoir.png')}
+            style={styles.profileImage}
+          />
+        </TouchableOpacity>
+      </View>
       <FlatList
         data={history}
         renderItem={renderItem}
@@ -39,13 +52,27 @@ export default function PurchaseHistory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: 50,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   title: {
     fontSize: 25,
     fontWeight: 'bold',
-    marginBottom: 20,
-    marginTop: 26,
-    paddingLeft: 15,
+  },
+  profileIcon: {
+    position: 'absolute',
+    top: 10,
+    right: 8,
+  },
+  profileImage: {
+    width: 24,
+    height: 24,
   },
   card: {
     borderRadius: 8,
