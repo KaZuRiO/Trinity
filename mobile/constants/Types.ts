@@ -40,7 +40,7 @@ export type OrderType = {
 
 export type InvoiceType = {
   id: number,
-  productId: number,
+  product: ProductType,
   quantity: number,
   orderId: number
 }

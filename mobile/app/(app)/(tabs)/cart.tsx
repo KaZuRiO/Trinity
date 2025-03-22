@@ -1,37 +1,56 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { createOrder, captureOrder } from '@/services/paypalServices';
 import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { base_url } from "@/constants/Index";
-
-const cartItems = [
-  { id: '1', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
-  { id: '2', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
-  { id: '3', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
-  { id: '4', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
-  { id: '5', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
-  { id: '6', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
-  { id: '7', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
-  { id: '8', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
-  { id: '9', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
-  { id: '10', name: 'Item 1', price: 110, quantity: 1, image: require('@/assets/images/image1.png') },
-  { id: '11', name: 'Item 2', price: 290, quantity: 1, image: require('@/assets/images/image2.png') },
-  { id: '12', name: 'Item 3', price: 810, quantity: 1, image: require('@/assets/images/image3.png') },
-];
+import { deleteProductCart, getProductCart } from '@/services/invoiceServices';
+import { InvoiceType, ProductType } from '@/constants/Types';
 
 export default function CartScreen() {
-  const [items, setItems] = useState(cartItems);
+  const [items, setItems] = useState<{
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    image: any;}[]>([]);
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
   const [loading, setLoading] = useState(false);
   const [webViewUri, setWebViewUri] = useState<string | null>(null);
 
-  const handleRemoveItem = (id: string) => {
-    console.log(`Remove item with id: ${id}`);
-    setItems(items.filter(item => item.id !== id));
+  useEffect(() => {
+    fetchCartItems();
+  }, []);
+  
+  const fetchCartItems = async () => {
+    try {
+      const invoices = await getProductCart();
+      let formatedInvoices = invoices.map((invoice : InvoiceType) => {
+        return {
+          id: invoice.product.id + "",  
+          name: invoice.product.name, 
+          price: invoice.product.price, 
+          quantity: invoice.quantity, 
+          image: invoice.product.picture
+        };
+      });
+      setItems(formatedInvoices);
+      console.log('invoices:', invoices);
+    } catch (error) {
+      console.error('Failed to fetch cart items:', error);
+    }
+  };
+  
+  const handleRemoveItem = async (id: number) => {
+    try {
+      await deleteProductCart(id);
+      setItems(items.filter(item => item.id !== id));
+    } catch (error) {
+      console.error('Failed to remove item:', error);
+    }
   };
 
   const confirmRemoveItem = (id: string) => {
