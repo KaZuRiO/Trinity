@@ -5,7 +5,7 @@ import { createOrder, captureOrder } from '@/services/paypalServices';
 import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { base_url } from "@/constants/Index";
-import { deleteProductCart, getProductCart } from '@/services/invoiceServices';
+import { changeQuantityProductCart, deleteProductCart, getProductCart } from '@/services/invoiceServices';
 import { InvoiceType, ProductType } from '@/constants/Types';
 
 export default function CartScreen() {
@@ -14,16 +14,17 @@ export default function CartScreen() {
     name: string;
     price: number;
     quantity: number;
-    image: any;}[]>([]);
+    image: string;}[]>([]);
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [quantityInput, setQuantityInput] = useState<string>('');
   const colorScheme = useColorScheme();
   const [loading, setLoading] = useState(false);
   const [webViewUri, setWebViewUri] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState<boolean>(false);
 
   useEffect(() => {
     fetchCartItems();
-  }, []);
+  }, [refresh]);
   
   const fetchCartItems = async () => {
     try {
@@ -54,6 +55,20 @@ export default function CartScreen() {
     }
   };
 
+  const handleQuantityChange = async (id: string, quantity: string) => {
+    try {
+      let quantityInt = parseInt(quantity);
+      if (quantityInt < 1) {
+        handleRemoveItem(id);
+        return;
+      }
+      await changeQuantityProductCart(id, parseInt(quantity));
+      setRefresh(!refresh);
+    }
+    catch (error) {
+      console.error('Failed to change quantity:', error);};
+    };
+
   const confirmRemoveItem = (id: string) => {
     Alert.alert(
       "Remove Item",
@@ -69,17 +84,6 @@ export default function CartScreen() {
         }
       ]
     );
-  };
-
-  const handleQuantityChange = (id: string, quantity: string) => {
-    const quantityNumber = parseInt(quantity, 10);
-    if (isNaN(quantityNumber)) {
-      setItems(items.map(item => item.id === id ? { ...item, quantity: 0 } : item));
-    } else if (quantityNumber === 0) {
-      confirmRemoveItem(id);
-    } else {
-      setItems(items.map(item => item.id === id ? { ...item, quantity: quantityNumber } : item));
-    }
   };
 
   const handleQuantityInputChange = (text: string) => {
@@ -168,9 +172,9 @@ export default function CartScreen() {
 
 
 
-  const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: any } }) => (
+  const renderItem = ({ item }: { item: { id: string; name: string; price: number; quantity: number; image: string } }) => (
     <View style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#000' : '#fff' }]}>
-      <Image source={item.image} style={styles.itemImage} />
+      <Image source={{uri:item.image}} style={styles.itemImage} />
       <View style={styles.itemDetails}>
         <Text style={[styles.itemName, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.name}</Text>
         <View style={styles.quantityContainer}>

@@ -1,20 +1,33 @@
-import { base_url } from '@/constants/Index';
-import { InvoiceType, ProductType } from '@/constants/Types';
+import { base_url } from "@/constants/Index";
+import { InvoiceType, ProductType } from "@/constants/Types";
 import { api } from "@/services/baseServices";
-import { Cart } from '@/services/orderServices';
+import { Cart } from "@/services/orderServices";
 
-export async function addProductToCart(orderId: number, productId: number, quantity: number) {
+export async function addProductToCart(
+  orderId: number,
+  productId: number,
+  quantity: number
+) {
   try {
-    return await api("invoices", { method: "POST", body: JSON.stringify({ orderId, productId, quantity }) });
+    return await api("invoices", {
+      method: "POST",
+      body: JSON.stringify({ orderId, productId, quantity }),
+    });
   } catch (error) {
     console.error(`Error ${error}`);
     return Promise.reject(error);
   }
 }
 
-export async function changeQuantyProductCart(itemId: number, quantity: number) {
+export async function changeQuantityProductCart(
+  itemId: string,
+  quantity: number
+) {
   try {
-    return await api(`invoices/${itemId}`, { method: "PUT", body: JSON.stringify({ quantity }) });
+    return await api(`invoices/${itemId}`, {
+      method: "PUT",
+      body: JSON.stringify({ quantity }),
+    });
   } catch (error) {
     console.error(`Error ${error}`);
     return Promise.reject(error);
