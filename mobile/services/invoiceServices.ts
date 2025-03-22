@@ -21,7 +21,7 @@ export async function changeQuantyProductCart(itemId: number, quantity: number) 
   }
 }
 
-export async function deleteProductCart(itemId: number) {
+export async function deleteProductCart(itemId: string) {
   try {
     return await api(`invoices/${itemId}`, { method: "DELETE" });
   } catch (error) {

@@ -30,7 +30,7 @@ export default function CartScreen() {
       const invoices = await getProductCart();
       let formatedInvoices = invoices.map((invoice : InvoiceType) => {
         return {
-          id: invoice.product.id + "",  
+          id: invoice.id + "",  
           name: invoice.product.name, 
           price: invoice.product.price, 
           quantity: invoice.quantity, 
@@ -44,8 +44,9 @@ export default function CartScreen() {
     }
   };
   
-  const handleRemoveItem = async (id: number) => {
+  const handleRemoveItem = async (id: string) => {
     try {
+      console.log('Removing item:', id);
       await deleteProductCart(id);
       setItems(items.filter(item => item.id !== id));
     } catch (error) {
@@ -192,7 +193,7 @@ export default function CartScreen() {
           )}
         </View>
       </View>
-      <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>${item.price}</Text>
+      <Text style={[styles.itemPrice, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>{item.price}€</Text>
       <TouchableOpacity onPress={() => confirmRemoveItem(item.id)} style={styles.removeButton}>
         <Text style={styles.removeButtonText}>✕</Text>
       </TouchableOpacity>
