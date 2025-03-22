@@ -10,10 +10,11 @@ namespace backend.API.Controllers
 {
   [ApiController]
   [Route("[controller]")]
-  public class OrdersController(IOrderService orderService, IUserService userService) : ControllerBase
+  public class OrdersController(IOrderService orderService, IUserService userService, IInvoiceService invoiceService) : ControllerBase
   {
     private readonly IOrderService _orderService = orderService;
     private readonly IUserService _userService = userService;
+    private readonly IInvoiceService _invoiceService = invoiceService;
 
 
     /// ==========================
@@ -54,6 +55,24 @@ namespace backend.API.Controllers
 
       return Ok(cart);
     }
+
+    [HttpGet("{id}/products")]
+    [Authorize]
+    [RequiredAccess(1)]
+    public async Task<IActionResult> GetProductsOnOrder(int id)
+    {
+      var userID = UserTools.GetUserLoggedId(User);
+      var user = await _userService.GetById(userID, "Role");
+      if (user == null)
+      {
+        return NotFound("User not found");
+      }
+
+      var invoices = await _invoiceService.GetAllAsync(i => i.Order.Id == id && i.Order.User.Id == userID, "Order,Product");
+      return Ok(invoices);
+
+    }
+
 
     /// ============================
     /// =========== ADMIN ==========
