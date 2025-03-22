@@ -109,7 +109,7 @@ namespace backend.API.Controllers
     [HttpPut("{id}")]
     [Authorize]
     [RequiredAccess(1)]
-    public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto)
+    public async Task<IActionResult> Put(int id, [FromBody] UpdateInvoiceDto invoiceDto)
     {
       var userID = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
