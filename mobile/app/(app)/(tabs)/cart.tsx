@@ -78,6 +78,13 @@ export default function CartScreen() {
 
       const orderData = {
         intent: 'CAPTURE',
+        payment_source: {
+          paypal: {
+            experience_context: {
+              return_url: `https://www.google.com`
+            }
+          }
+        },
         purchase_units: [
           {
             amount: {
@@ -93,18 +100,14 @@ export default function CartScreen() {
               quantity: item.quantity,
             })),
           },
-        ],
-        application_context: {
-          return_url: `http://192.168.1.97:8888/checkout/success`,
-          cancel_url: `${base_url}/cancel`,
-        }
+        ]
       };
       console.log(orderData);
       const createPaymentData = await createOrder(orderData);
       console.log("createPaymentResponse", createPaymentData);
 
       if (createPaymentData) {
-        const approvalUrl = createPaymentData.links?.find(link => link.rel === 'approve')?.href;
+        const approvalUrl = createPaymentData.links?.find(link => link.rel === 'payer-action')?.href;
         console.log("approvalUrl", approvalUrl);
         if (approvalUrl) {
           console.log("Setting WebView URI:", approvalUrl);
@@ -122,14 +125,21 @@ export default function CartScreen() {
 
   };
 
-  const handleNavigationChange = (navState: any) => {
+  const handleNavigationChange = async (navState: any) => {
     console.log("onNavigationStateChange", navState);
 
     // Vérifie si l'URL indique un succès ou une annulation
-    if (navState.url.includes(`${base_url}/success`)) {
+    if (!navState.loading && navState.url.includes(`success`)) {
       console.log("Paiement réussi !");
+      const urlParam = navState.url.split("?")[1].split("&");
+      const queryParam: any = {};
+      urlParam.forEach((param: string) => {
+        const keyValue = param.split("=");
+        queryParam[keyValue[0]] = decodeURIComponent(keyValue[1]);
+      });
+      await captureOrder(queryParam.token);
       setWebViewUri(null);
-    } else if (navState.url.startsWith(`${base_url}/cancel`)) {
+    } else if (navState.url.startsWith(`cancel`)) {
       console.log("Paiement annulé.");
       setWebViewUri(null);
     }
@@ -199,6 +209,8 @@ export default function CartScreen() {
       <WebView
         source={{ uri: webViewUri }}
         onNavigationStateChange={handleNavigationChange}
+        javaScriptEnabled
+        domStorageEnabled
       />
     </View>
 

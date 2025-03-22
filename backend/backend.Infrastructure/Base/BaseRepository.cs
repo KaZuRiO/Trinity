@@ -44,14 +44,14 @@ namespace backend.Infrastructure.Base
       {
         var query = _dbContext.Set<TEntity>().AsNoTracking().AsQueryable();
 
+        foreach (var includeProperty in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+          query = query.Include(includeProperty.Trim());
+        }
+
         if (filter != null)
         {
           query = query.Where(filter);
-        }
-
-        foreach (var includeProperty in includeProperties.Split(',', StringSplitOptions.RemoveEmptyEntries))
-        {
-          query = query.Include(includeProperty);
         }
 
         return await query.ToListAsync();
