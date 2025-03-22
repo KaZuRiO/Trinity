@@ -60,6 +60,7 @@ export default function Login() {
             placeholder="Tap here your password"
             keyboardType="default"
             textContentType="password"
+            secureTextEntry={true}
             placeholderTextColor={
               colorScheme === "dark" ? "#ffffff" : "#000000"
             }
