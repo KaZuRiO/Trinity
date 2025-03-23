@@ -1,14 +1,14 @@
 export type ProductType = {
-  id: number,
-  name: string,
-  price: number,
-  nutritionalInfo: string,
-  quantityInStock: number,
-  category: CategoryType,
-  brand: BrandType,
-  barcode: string,
-  picture: string
-}
+  id: number;
+  name: string;
+  price: number;
+  nutritionalInfo: string;
+  quantityInStock: number;
+  category: CategoryType;
+  brand: BrandType;
+  barcode: string;
+  picture: string;
+};
 
 export type UserType = {
   id: number,
@@ -27,16 +27,18 @@ export type UserType = {
 }
 
 export type RoleType = {
-  id: number,
-  libelle: string
-}
+  id: number;
+  libelle: string;
+};
 
 export type OrderType = {
-  id: number,
-  product_list_id: number,
-  user_id: number,
-  valid: boolean
-}
+  id: number;
+  product_list_id: number;
+  user_id: number;
+  valid: boolean;
+  invoices: InvoiceType[];
+  createdAt: string;
+};
 
 export type InvoiceType = {
   id: number,
@@ -46,10 +48,10 @@ export type InvoiceType = {
 }
 
 export type CategoryType = {
-  id: number,
-  libelle: string,
-  products: ProductType[]
-}
+  id: number;
+  libelle: string;
+  products: ProductType[];
+};
 
 export type BrandType = {
   id: number;
@@ -74,7 +76,6 @@ export type CardData = {
   }[];
 };
 
-
 export type CreateOrderResponse = {
   id: string;
   status: string;
@@ -83,5 +84,11 @@ export type CreateOrderResponse = {
     rel: string;
     method: string;
   }[];
-}
+};
 
+export type ProductOrderType = {
+  product: ProductType;
+  quantity: number;
+  order: OrderType;
+  id: number;
+};

@@ -109,7 +109,7 @@ namespace backend.API.Controllers
     [HttpPut("{id}")]
     [Authorize]
     [RequiredAccess(1)]
-    public async Task<IActionResult> Put(int id, [FromBody] InvoiceDto invoiceDto)
+    public async Task<IActionResult> Put(int id, [FromBody] UpdateInvoiceDto invoiceDto)
     {
       var userID = UserTools.GetUserLoggedId(User);
       var user = await _userService.GetOnceAsync(u => u.Id == userID, "Role");
@@ -121,7 +121,8 @@ namespace backend.API.Controllers
       var canUpdate = user.Role.AccessLevel > 1;
       if (!canUpdate)
       {
-        if (_invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id) == null)
+        var invoice = await _invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id);
+        if (invoice == null)
         {
           return Forbid("Invoice doesn't exist!");
         }
@@ -152,7 +153,8 @@ namespace backend.API.Controllers
       var canDelete = user.Role.AccessLevel > 1;
       if (!canDelete)
       {
-        if (_invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id) == null)
+        var invoice = await _invoiceService.GetOnceAsync(i => i.Order.User.Id == userID && i.Id == id);
+        if (invoice == null)
         {
           return Forbid("Invoice doesn't exist!");
         }

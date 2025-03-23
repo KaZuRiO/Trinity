@@ -11,11 +11,12 @@ export function CategoryList({ categories }: CategoryListProps) {
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <FlatList
+          style={styles.list}
           data={categories}
           renderItem={({ item }) => <CategoryCard category={item} />}
           keyExtractor={(item) => item.id.toString()}
           scrollEnabled={false}
-          ItemSeparatorComponent={() => <View style={{ height: 15 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: 20 }} />}
         />
       </SafeAreaView>
     </SafeAreaProvider>
@@ -27,7 +28,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   container: {
-    paddingHorizontal: 10,
     height: "auto",
+  },
+  list: {
+    padding: 10,
   },
 });
