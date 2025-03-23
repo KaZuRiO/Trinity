@@ -15,13 +15,13 @@ export type UserType = {
   adress: string,
   city: string,
   country: string,
-  zipcode: number,
+  zipcode: string,
   firstName: string,
   lastName: string,
   isActive: boolean,
   email: string,
   password: string,
-  phoneNumber: number,
+  phoneNumber: string,
   role: RoleType,
   orders: OrderType
 }
