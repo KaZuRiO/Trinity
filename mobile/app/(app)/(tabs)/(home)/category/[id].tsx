@@ -6,6 +6,7 @@ import { ProductType } from '@/constants/Types';
 import { category } from '@/services/categoryServices';
 import { addProductToCart } from "@/services/invoiceServices";
 import { Cart } from "@/services/orderServices";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -14,19 +15,21 @@ export default function DetailsScreen() {
   const [categoryProducts, setSelectedCategory] = useState<ProductType[] | null>(null);
   const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const responseCategory = await category(Number(id));
-        setSelectedCategory(responseCategory)
-      }
-      catch (err) {
-        console.log("Erreur :", err)
-      }
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchCategoriesData();
+    }, []) 
+  );
+  
+  async function fetchCategoriesData() {
+    try {
+      const responseCategory = await category(Number(id));
+      setSelectedCategory(responseCategory)
     }
-    fetchData()
-  }, [])
-
+    catch (err) {
+      console.log("Erreur :", err)
+    }
+  }
   const handleAddToCart = async (productId: number, quantity: number) => {
     try {
       const orderId = await Cart()

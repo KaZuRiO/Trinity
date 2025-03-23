@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { createOrder, captureOrder } from '@/services/paypalServices';
-import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { base_url } from "@/constants/Index";
 import { changeQuantityProductCart, deleteProductCart, getProductCart } from '@/services/invoiceServices';
 import { InvoiceType, ProductType } from '@/constants/Types';
+import { useFocusEffect } from '@react-navigation/native';
+
 
 export default function CartScreen() {
   const [items, setItems] = useState<{
@@ -22,9 +22,13 @@ export default function CartScreen() {
   const [webViewUri, setWebViewUri] = useState<string | null>(null);
   const [refresh, setRefresh] = useState<boolean>(false);
 
-  useEffect(() => {
-    fetchCartItems();
-  }, [refresh]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchCartItems();
+    }, []) 
+  );
+
   
   const fetchCartItems = async () => {
     try {
@@ -39,7 +43,6 @@ export default function CartScreen() {
         };
       });
       setItems(formatedInvoices);
-      console.log('invoices:', invoices);
     } catch (error) {
       console.error('Failed to fetch cart items:', error);
     }
