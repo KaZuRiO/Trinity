@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { Link } from "expo-router";
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
@@ -8,23 +7,26 @@ import { ThemedView } from "@/components/ThemedView";
 import { CategoryList } from "@/components/CategoryList";
 import { CategoryType } from "@/constants/Types";
 import { allCategories } from "@/services/categoryServices";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function HomeScreen() {
   const [categories, setAllCategories] = useState<CategoryType[] | null>(null);
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const resultAllCategories = await allCategories();
-        if (resultAllCategories != null) {
-          setAllCategories(resultAllCategories);
-        }
-      } catch (err: any) {
-        console.log(err);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchCategoriesData();
+    }, [])
+  );
+  async function fetchCategoriesData() {
+    try {
+      const resultAllCategories = await allCategories();
+      if (resultAllCategories != null) {
+        setAllCategories(resultAllCategories);
       }
+    } catch (err: any) {
+      console.log(err);
     }
-    // Only make the request if there's barcode data
-    fetchData();
-  }, []);
+  }
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
@@ -41,7 +43,7 @@ export default function HomeScreen() {
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">All categories :</ThemedText>
-        <CategoryList categories={categories}/>
+        <CategoryList categories={categories} />
       </ThemedView>
     </ParallaxScrollView>
   );

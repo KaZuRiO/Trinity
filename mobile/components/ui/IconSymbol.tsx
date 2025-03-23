@@ -17,8 +17,8 @@ const MAPPING = {
   'chevron.right': 'chevron-right',
   'arrow.2.squarepath':'personal-video',
   'cart.fill': 'shopping-cart',
-  'flipphone': 'flip-camera-android'
-
+  'flipphone': 'flip-camera-android',
+  'arrow.2.circlepath': 'refresh'
   
 } as Partial<
   Record<

@@ -9,7 +9,6 @@ import {
   Platform,
   KeyboardAvoidingView,
   FlatList,
-  Alert,
 } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { useColorScheme } from "@/hooks/useColorScheme";
@@ -18,6 +17,7 @@ import { UserType } from "@/constants/Types";
 import { myInformation, updateMyInformation } from "@/services/userServices";
 import PurchaseHistory from "@/components/PurchaseHistory";
 import { useSession } from "@/app/context/AuthContext";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function ProfileScreen() {
   const [items, setItems] = useState<UserType[]>([]);
@@ -27,10 +27,11 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
   const { signOut } = useSession();
 
-  useEffect(() => {
-    fetchUserProfile();
-  }, []);
-
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchUserProfile();
+    }, [])
+  );
   const fetchUserProfile = async () => {
     try {
       const userInfo = await myInformation();

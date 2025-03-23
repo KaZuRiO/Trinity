@@ -11,20 +11,20 @@ export type ProductType = {
 };
 
 export type UserType = {
-  id: number;
-  adress: string;
-  city: string;
-  country: string;
-  zipcode: string;
-  firstName: string;
-  lastName: string;
-  isActive: boolean;
-  email: string;
-  password: string;
-  phoneNumber: string;
-  role: RoleType;
-  orders: OrderType;
-};
+  id: number,
+  adress: string,
+  city: string,
+  country: string,
+  zipcode: string,
+  firstName: string,
+  lastName: string,
+  isActive: boolean,
+  email: string,
+  password: string,
+  phoneNumber: string,
+  role: RoleType,
+  orders: OrderType
+}
 
 export type RoleType = {
   id: number;
@@ -41,11 +41,11 @@ export type OrderType = {
 };
 
 export type InvoiceType = {
-  id: number;
-  productId: number;
-  quantity: number;
-  orderId: number;
-};
+  id: number,
+  product: ProductType,
+  quantity: number,
+  orderId: number
+}
 
 export type CategoryType = {
   id: number;

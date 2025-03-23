@@ -9,6 +9,7 @@ import { getProductWithBarcode } from "@/services/openFoodServices";
 import { ProductType } from "@/constants/Types";
 import { addProductToCart } from "@/services/invoiceServices";
 import { Cart } from "@/services/orderServices";
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function Scan() {
   const [facing, setFacing] = useState<CameraType>('back');  // Camera position (front/back)
@@ -20,28 +21,28 @@ export default function Scan() {
   const [zoom, setZoom] = useState(0);  // Zoom level of the camera
   const [quantity, setQuantity] = useState(1);  // Product quantity in the modal
   const colorScheme = useColorScheme();  // Hook to manage light/dark color scheme
-  const [productBarcode, setProductBarcode] = useState<ProductType|null>();  // Product data fetched with the barcode
+  const [productBarcode, setProductBarcode] = useState<ProductType | null>();  // Product data fetched with the barcode
   const [error, setError] = useState<string | null>(null);
 
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const resultProductBarcode = await getProductWithBarcode(barCodeData);
-        setProductBarcode(resultProductBarcode);
-        setError(null); // Reset any previous errors
-      } catch (err: any) {
-        // Handle error and update error state
-        setError(err.message);
-        setScanned(false);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (barCodeData != null) {
+        fetchScanData();
       }
-    }
-    // Only make the request if there's barcode data
-    if (barCodeData != null) {
-      fetchData();
-    }
-  }, [barCodeData]);
+    }, [barCodeData])
+  );
 
+  async function fetchScanData() {
+    try {
+      const resultProductBarcode = await getProductWithBarcode(barCodeData);
+      setProductBarcode(resultProductBarcode);
+      setError(null); // Reset any previous errors
+    } catch (err: any) {
+      // Handle error and update error state
+      setError(err.message);
+      setScanned(false);
+    }
+  }
 
   const handleAddInvoice = async (data: ProductType, quantity: number) => {
     let order = await Cart();
@@ -98,8 +99,8 @@ export default function Scan() {
 
   return (
     <View style={styles.container}>
-      
-      {error || productBarcode==null ? (
+
+      {error || productBarcode == null ? (
         //Modal Product not found
         <Modal
           animationType="slide"
@@ -134,7 +135,7 @@ export default function Scan() {
               {/* Picture */}
               <Image source={{ uri: productBarcode?.picture }} style={styles.image} />
               {/* Name */}
-                <Text style={[styles.productName, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.name ? productBarcode.name : 'Unnamed product'}</Text>
+              <Text style={[styles.productName, { color: colorScheme === 'dark' ? '#ffffff' : '#000000' }]}>{productBarcode?.name ? productBarcode.name : 'Unnamed product'}</Text>
               {/* Quantity controls View (increase/decrease) */}
               <View style={styles.quantityContainer}>
                 <TouchableOpacity onPress={() => setQuantity(prevquantity => Math.max(1, prevquantity - 1))}
@@ -199,6 +200,11 @@ export default function Scan() {
         <TouchableOpacity style={styles.buttonFlip} onPress={toggleCameraFacing}>
           <IconSymbol size={28} name='flipphone' color='#ffffff' />
         </TouchableOpacity>
+        
+        {/* Button to refresh scanner */}
+        <TouchableOpacity style={styles.buttonRefresh} onPress={()=>setScanned(false)}>
+          <IconSymbol size={28} name='arrow.2.circlepath' color='#ffffff' />
+        </TouchableOpacity>
 
         {/* Slider to adjust zoom */}
         <Slider
@@ -219,7 +225,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center' },
   message: { textAlign: 'center', paddingBottom: 10 },
   camera: { flex: 1 },
-  buttonFlip: { flex: 1, margin: 27, alignSelf: 'flex-end', justifyContent: 'flex-end', alignItems: 'center', alignContent: 'flex-end' },
+  buttonRefresh: { flex: 1, margin: 27, alignSelf: 'flex-end', justifyContent: 'flex-end', alignItems: 'center', alignContent: 'flex-end' },
+  buttonFlip: { flex: 1, margin: 27, marginTop:50,alignSelf: 'flex-end', justifyContent: 'flex-start', alignItems: 'center', alignContent: 'flex-end' },
   containerView: { flex: 1, justifyContent: 'flex-start', alignItems: 'center', marginTop: Platform.OS === 'ios' ? 50 : 0, padding: 0 },
   modalView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', paddingHorizontal: 5, paddingVertical: 10, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 570, width: 350, },
   modalErrorView: { margin: 20, borderRadius: 20, borderWidth: 1, borderColor: '#757d77', padding: 35, alignItems: 'center', justifyContent: 'space-between', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5, height: 550, width: 350, },
