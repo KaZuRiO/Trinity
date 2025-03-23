@@ -7,10 +7,6 @@ export type CategoryCard = TextProps & {
   category: CategoryType;
 };
 
-const categoryMap: Record<number, string> = {
-  1: "🥨",
-};
-
 export function CategoryCard({ category }: CategoryCard) {
   const colorScheme = useColorScheme();
   return (
@@ -19,16 +15,16 @@ export function CategoryCard({ category }: CategoryCard) {
         pathname: "/category/[id]",
         params: { id: category.id },
       }}
+      style={styles.link}
     >
       <View
         style={[
           styles.card,
-          styles.shadowProp,
           { backgroundColor: colorScheme === "dark" ? "#000" : "#fff" },
         ]}
       >
         <View style={styles.emojiContainer}>
-          <Text style={styles.emoji}>{categoryMap[1]}</Text>
+          <Text style={styles.emoji}>📌</Text>
         </View>
         <View style={styles.textContainer}>
           <Text
@@ -37,7 +33,9 @@ export function CategoryCard({ category }: CategoryCard) {
               { color: colorScheme === "dark" ? "#fff" : "#000" },
             ]}
           >
-            {category?.libelle.split(",")[0] ? category.libelle.split(",")[0] : 'Unnamed Category'}
+            {category?.libelle.split(",")[0]
+              ? category.libelle.split(",")[0]
+              : "Unnamed Category"}
           </Text>
         </View>
       </View>
@@ -46,6 +44,17 @@ export function CategoryCard({ category }: CategoryCard) {
 }
 
 const styles = StyleSheet.create({
+  link: {
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.23,
+    shadowRadius: 2.62,
+
+    elevation: 4,
+  },
   heading: {
     fontSize: 18,
     fontWeight: "600",
@@ -57,14 +66,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 8,
     width: "100%",
-    overflow: "hidden",
     padding: 10,
-  },
-  shadowProp: {
-    shadowColor: "#171717",
-    shadowOffset: { width: -2, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    overflow: "hidden",
   },
   emojiContainer: {
     justifyContent: "center",
